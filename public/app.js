@@ -264,6 +264,7 @@ const communitySubmitStatus = document.querySelector('#community-submit-status')
 const communityGalleryList = document.querySelector('#community-gallery-list');
 const communityRefreshButton = document.querySelector('#community-refresh-button');
 const COMMUNITY_GALLERY_PAGE_SIZE = 9;
+const TOAST_DURATION_MS = 2600;
 
 const ctx = canvas.getContext('2d');
 const spriteCanvas = document.querySelector('#turtle-sprite-canvas');
@@ -293,6 +294,8 @@ const state = {
   communityGalleryPage: 0
 };
 
+let toastViewport = null;
+
 function addDebugLogEntry(message, type = 'info', data = null) {
   if (debugLog.querySelector('.debug-empty')) {
     debugLog.innerHTML = '';
@@ -321,6 +324,58 @@ function addDebugLogEntry(message, type = 'info', data = null) {
 
   debugLog.append(entry);
   debugLog.scrollTop = debugLog.scrollHeight;
+}
+
+function ensureToastViewport() {
+  if (toastViewport && document.body.contains(toastViewport)) {
+    return toastViewport;
+  }
+
+  const existing = document.querySelector('#toast-viewport');
+  if (existing instanceof HTMLElement) {
+    toastViewport = existing;
+    return toastViewport;
+  }
+
+  const viewport = document.createElement('div');
+  viewport.id = 'toast-viewport';
+  viewport.className = 'toast-viewport';
+  viewport.setAttribute('aria-live', 'polite');
+  viewport.setAttribute('aria-atomic', 'false');
+  document.body.append(viewport);
+  toastViewport = viewport;
+  return toastViewport;
+}
+
+function showToast(message, { type = 'success', duration = TOAST_DURATION_MS } = {}) {
+  if (!message) {
+    return;
+  }
+
+  const viewport = ensureToastViewport();
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.setAttribute('role', 'status');
+  toast.textContent = message;
+  viewport.append(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.add('is-visible');
+  });
+
+  const removeToast = () => {
+    toast.classList.remove('is-visible');
+    toast.addEventListener('transitionend', () => {
+      toast.remove();
+    }, { once: true });
+    setTimeout(() => {
+      if (toast.isConnected) {
+        toast.remove();
+      }
+    }, 220);
+  };
+
+  setTimeout(removeToast, duration);
 }
 
 function clearDebugLog() {
@@ -2077,8 +2132,13 @@ if (copyButton) {
   copyButton.addEventListener('click', copyCode);
 }
 saveProjectButton.addEventListener('click', () => {
-  saveToHistory();
-  saveDraftProject();
+  try {
+    saveToHistory();
+    saveDraftProject();
+    showToast('Drawing saved successfully.');
+  } catch {
+    showToast('Could not save drawing. Please try again.', { type: 'error' });
+  }
 });
 replayButton.addEventListener('click', () => {
   if (state.currentProgram) {
