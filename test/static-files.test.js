@@ -41,8 +41,9 @@ test('static SEO files are served with the right headers and point at real files
   }
 
   const robots = await (await get('/robots.txt')).text();
-  assert.match(robots, /^Sitemap: https:\/\/turtlescript\.fun\/sitemap\.xml$/m);
-  assert.match(robots, /^Disallow: \/api\/$/m);
+  // \r? because Windows checkouts may convert the file to CRLF line endings.
+  assert.match(robots, /^Sitemap: https:\/\/turtlescript\.fun\/sitemap\.xml\r?$/m);
+  assert.match(robots, /^Disallow: \/api\/\r?$/m);
 
   const sitemap = await (await get('/sitemap.xml')).text();
   assert.match(sitemap, new RegExp(`<loc>${SITE_URL}</loc>`));
