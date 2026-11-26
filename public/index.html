@@ -258,7 +258,7 @@
               <h2 id="code-title">Code</h2>
               <p class="panel-subtitle">Read the code, then edit it to make the drawing your own.</p>
             </div>
-            <button id="help-button" type="button" class="help-button" aria-label="Command reference" title="Show command help">?</button>
+            <button id="help-button" type="button" class="help-button" aria-label="Turtle help: canvas and commands" title="Canvas and command help">?</button>
           </div>
           <div class="code-editor-wrapper">
             <pre id="code-highlight" aria-hidden="true"></pre>
@@ -384,22 +384,81 @@
     <dialog id="help-modal" class="modal help-modal" aria-labelledby="help-title">
       <div class="modal-body help-modal-inner">
         <div class="modal-header">
-          <h2 id="help-title"><span aria-hidden="true">🐢</span> Commands</h2>
+          <h2 id="help-title"><span aria-hidden="true">🐢</span> Turtle help</h2>
           <button id="close-help-button" type="button" class="secondary-button">Close</button>
         </div>
+
+        <section class="help-canvas" aria-labelledby="help-canvas-title">
+          <h3 id="help-canvas-title" class="help-group-title">The canvas</h3>
+          <div class="help-diagrams">
+            <svg class="help-diagram help-map" viewBox="0 0 440 350" aria-hidden="true" focusable="false">
+              <rect class="map-canvas" x="20" y="15" width="400" height="300" rx="6" />
+              <path class="map-grid" d="M70 15V315M120 15V315M170 15V315M270 15V315M320 15V315M370 15V315M20 65H420M20 115H420M20 215H420M20 265H420" />
+              <path class="map-axis" d="M20 165H420M220 15V315" />
+              <image href="/favicon.svg" x="-15" y="-15" width="30" height="30" transform="translate(220 165) rotate(90)" />
+              <text x="240" y="195">(0, 0)</text>
+              <text x="28" y="156">x = −400</text>
+              <text x="412" y="156" text-anchor="end">x = 400</text>
+              <text x="230" y="36">y = 300</text>
+              <text x="230" y="305">y = −300</text>
+              <text class="map-size" x="220" y="342" text-anchor="middle">800 wide × 600 tall</text>
+            </svg>
+            <svg class="help-diagram help-compass" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+              <defs>
+                <marker id="help-arrowhead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path class="compass-arrowhead" d="M0 0L10 5L0 10z" />
+                </marker>
+                <marker id="help-turnhead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path class="compass-turnhead" d="M0 0L10 5L0 10z" />
+                </marker>
+              </defs>
+              <circle class="compass-ring" cx="110" cy="110" r="72" />
+              <line class="compass-arrow" x1="136" y1="110" x2="172" y2="110" marker-end="url(#help-arrowhead)" />
+              <line class="compass-arrow" x1="110" y1="84" x2="110" y2="48" marker-end="url(#help-arrowhead)" />
+              <line class="compass-arrow" x1="84" y1="110" x2="48" y2="110" marker-end="url(#help-arrowhead)" />
+              <line class="compass-arrow" x1="110" y1="136" x2="110" y2="172" marker-end="url(#help-arrowhead)" />
+              <path class="compass-turn" d="M161 99A52 52 0 0 0 121 59" marker-end="url(#help-turnhead)" />
+              <image href="/favicon.svg" x="-16" y="-16" width="32" height="32" transform="translate(110 110) rotate(90)" />
+              <text x="190" y="116">0</text>
+              <text x="110" y="28" text-anchor="middle">90</text>
+              <text x="30" y="116" text-anchor="end">180</text>
+              <text x="110" y="206" text-anchor="middle">270</text>
+              <text class="compass-turn-label" x="152" y="56">left</text>
+            </svg>
+          </div>
+          <ul class="help-facts">
+            <li><strong>Size:</strong> 800 steps wide and 600 steps tall. One step is one pixel.</li>
+            <li>
+              <strong>Positions:</strong> (0, 0) is the middle. <em>x</em> goes from −400 (left edge) to 400 (right edge).
+              <em>y</em> goes from −300 (bottom) to 300 (top), so a bigger <em>y</em> is higher up.
+            </li>
+            <li><strong>Start:</strong> the turtle starts in the middle, facing right, with its pen down, drawing black lines 2 pixels thick.</li>
+            <li>
+              <strong>Directions:</strong> 0 is right, 90 is up, 180 is left and 270 is down. <code>left</code> turns
+              anticlockwise and <code>right</code> turns clockwise.
+            </li>
+            <li><strong>Edges:</strong> anything drawn past the edge of the canvas is cut off.</li>
+            <li>
+              <strong>Limits:</strong> a drawing can run up to 500 commands. Commands inside a <code>repeat</code> count every
+              time round, so <code>repeat(4)</code> with 2 commands inside counts as 8.
+            </li>
+          </ul>
+        </section>
+
+        <h3 class="help-group-title">Commands</h3>
         <p class="panel-subtitle">Type these in the Code window, one per line.</p>
         <div class="help-grid">
           <section class="help-section">
-            <h3 class="help-section-title">Moving</h3>
+            <h4 class="help-section-title">Moving</h4>
             <dl class="help-list">
               <div class="help-item"><dt><code>forward(n)</code></dt><dd>Move forward <em>n</em> steps (1–500)</dd></div>
               <div class="help-item"><dt><code>backward(n)</code></dt><dd>Move backward <em>n</em> steps (1–500)</dd></div>
-              <div class="help-item"><dt><code>goto(x, y)</code></dt><dd>Jump to position <em>x</em>, <em>y</em> on the canvas</dd></div>
-              <div class="help-item"><dt><code>home()</code></dt><dd>Go back to the centre of the canvas</dd></div>
+              <div class="help-item"><dt><code>goto(x, y)</code></dt><dd>Go straight to <em>x</em>, <em>y</em>. Draws a line if the pen is down</dd></div>
+              <div class="help-item"><dt><code>home()</code></dt><dd>Go back to the middle, facing right, without drawing</dd></div>
             </dl>
           </section>
           <section class="help-section">
-            <h3 class="help-section-title">Turning</h3>
+            <h4 class="help-section-title">Turning</h4>
             <dl class="help-list">
               <div class="help-item"><dt><code>left(deg)</code></dt><dd>Turn left by <em>deg</em> degrees</dd></div>
               <div class="help-item"><dt><code>right(deg)</code></dt><dd>Turn right by <em>deg</em> degrees</dd></div>
@@ -407,18 +466,18 @@
             </dl>
           </section>
           <section class="help-section">
-            <h3 class="help-section-title">Drawing</h3>
+            <h4 class="help-section-title">Drawing</h4>
             <dl class="help-list">
               <div class="help-item"><dt><code>penup()</code></dt><dd>Lift the pen — moving won't draw</dd></div>
               <div class="help-item"><dt><code>pendown()</code></dt><dd>Put the pen down — moving draws a line</dd></div>
               <div class="help-item"><dt><code>pensize(n)</code></dt><dd>Set line thickness to <em>n</em> pixels</dd></div>
-              <div class="help-item"><dt><code>circle(r)</code></dt><dd>Draw a circle with radius <em>r</em> (max 300)</dd></div>
+              <div class="help-item"><dt><code>circle(r)</code></dt><dd>Draw a circle of radius <em>r</em> around the turtle (max 300)</dd></div>
               <div class="help-item"><dt><code>dot(d)</code></dt><dd>Draw a filled dot of diameter <em>d</em></dd></div>
               <div class="help-item"><dt><code>clear()</code></dt><dd>Wipe the canvas clean</dd></div>
             </dl>
           </section>
           <section class="help-section">
-            <h3 class="help-section-title">Colour &amp; Fill</h3>
+            <h4 class="help-section-title">Colour &amp; Fill</h4>
             <dl class="help-list">
               <div class="help-item"><dt><code>color("name")</code></dt><dd>Set colour — use a name or <code>#rrggbb</code></dd></div>
               <div class="help-item"><dt><code>beginfill()</code></dt><dd>Start filling the next shape</dd></div>
@@ -427,7 +486,7 @@
             <p class="help-note">Colour names: black, white, red, green, blue, yellow, orange, purple, pink, brown, gray</p>
           </section>
           <section class="help-section">
-            <h3 class="help-section-title">Repeat &amp; Comments</h3>
+            <h4 class="help-section-title">Repeat &amp; Comments</h4>
             <dl class="help-list">
               <div class="help-item">
                 <dt><code>repeat(n) {&nbsp;&hellip;&nbsp;}</code></dt>
