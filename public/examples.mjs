@@ -343,30 +343,39 @@ goto(180, 50)
 dot(16)`
   },
   {
-    id: 'star-in-circle',
-    title: 'Star in a Circle',
-    prompt: 'draw a star inside a circle',
-    description: 'A golden five-pointed star inside a blue ring.',
-    explanation: 'A star is just five straight lines! The turtle walks forward and turns right 144 degrees, five times. 5 × 144 = 720, which is two full turns, so the turtle ends up back where it started.',
+    id: 'star-in-square',
+    title: 'Star in a Square',
+    prompt: 'draw a star inside a square',
+    description: 'A golden five-pointed star inside a blue square.',
+    explanation: 'Two shapes, two kinds of turn! The square is four lines, turning right 90 degrees after each one: 4 × 90 = 360, one full turn. The star is five lines, turning right 144 degrees each time: 5 × 144 = 720, two full turns. That is why the star\'s lines cross in the middle.',
     suggestions: [
       'Try right(160) with repeat(9) for a spikier star.',
-      'Change circle(230) to circle(260) to make the ring bigger.'
+      'Change "#dbeafe" to "#fce7f3" to make the square pink.'
     ],
-    code: `# Pale blue disc
+    code: `# Pale blue square
 penup()
-goto(0, 0)
+goto(-230, 230)
+setheading(0)
 color("#dbeafe")
 beginfill()
-circle(230)
+repeat(4) {
+  forward(460)
+  right(90)
+}
 endfill()
-# Blue ring around the edge
+# Blue edge: four lines, turning 90 degrees each time
 color("#1d4ed8")
 pensize(8)
-circle(230)
+pendown()
+repeat(4) {
+  forward(460)
+  right(90)
+}
 # Golden star: five lines, turning 144 degrees each time
 color("#facc15")
 pensize(3)
-goto(0, 200)
+penup()
+goto(0, 181)
 setheading(288)
 pendown()
 beginfill()
@@ -382,10 +391,10 @@ repeat(5) {
   forward(380)
   right(144)
 }
-# A little sparkle in the middle
+# A little sparkle in the middle of the star
 color("white")
 penup()
-goto(0, 0)
+goto(0, -19)
 dot(24)`
   },
   {
