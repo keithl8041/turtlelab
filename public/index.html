@@ -70,7 +70,12 @@
 
         <section id="token-step-2" class="token-step" aria-labelledby="token-step-2-heading" hidden>
           <h3 id="token-step-2-heading">Step 2</h3>
-          <p class="token-step-help"><a id="get-token-link" class="token-link" href="https://platform.openai.com/settings/organization/api-keys" target="_blank" rel="noreferrer">Get an API key</a> for <strong id="token-provider-summary">OpenAI</strong>, then paste it below.</p>
+          <div class="token-cta-row">
+            <a id="get-token-link" class="token-link token-link-cta" href="https://platform.openai.com/settings/organization/api-keys" target="_blank" rel="noreferrer">
+              Get an API key for <span id="token-provider-summary">OpenAI</span>
+            </a>
+          </div>
+          <p class="token-step-help">Then paste it below.</p>
           <label for="token-input">API key</label>
           <input id="token-input" type="password" autocomplete="off" placeholder="Paste API key" />
           <div id="token-model-field" class="token-field" hidden>
