@@ -993,13 +993,6 @@ async function submitCommunityDrawing(event) {
   event.preventDefault();
   communitySubmitStatus.textContent = '';
 
-  const accessCheck = await ensureAiAccessForInteraction();
-  if (!accessCheck.ok) {
-    communitySubmitStatus.textContent = accessCheck.message;
-    openTokenModal(1);
-    return;
-  }
-
   const metadata = {
     title: explainTitleEl.textContent || 'Community drawing',
     description: explainDescriptionEl.textContent || '',
@@ -1189,13 +1182,7 @@ function updateApiGatedUi(hasToken) {
     ? 'Set up an API key to generate code from prompts' 
     : 'Generate turtle code from your prompt';
   
-  // Community submission form: hide if no token, show warning notice
-  if (communitySubmitForm) {
-    communitySubmitForm.hidden = tokenRequired;
-  }
-  if (communityNoTokenNotice) {
-    communityNoTokenNotice.hidden = !tokenRequired;
-  }
+  // Community submission is always available regardless of token
 }
 
 function setTokenStatusUi(status) {
