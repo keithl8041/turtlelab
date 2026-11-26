@@ -1,5 +1,5 @@
 {
-  "name": "turtle-flow-ai",
+  "name": "turtlescript",
   "version": "1.0.0",
   "description": "A conversational coding environment where drawings emerge from language",
   "main": "server.js",
@@ -20,7 +20,7 @@
   "bugs": {
     "url": "https://github.com/keithl8041/turtlelab/issues"
   },
-  "homepage": "https://turtleflow.ai",
+  "homepage": "https://turtlescript.fun",
   "dependencies": {
     "applicationinsights": "^3.5.0",
     "dotenv": "^17.4.2"

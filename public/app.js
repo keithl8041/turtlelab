@@ -1,162 +1,13 @@
 import { parseDisplayCode, explainProgram } from './turtle-program-client.js';
+import { clearSurface, createTurtle, drawPlan, runTurtleCommand } from './turtle-renderer.js';
+import { EXAMPLES } from './examples.mjs';
 
-const EXAMPLE_PROMPTS = [
-  'draw a happy robot',
-  'draw a house and a tree',
-  'draw a star inside a circle'
+// Idea chips for AI mode. They deliberately differ from the ready-made EXAMPLES so the two sections complement each other.
+const AI_IDEA_PROMPTS = [
+  'draw a dragon flying over a castle',
+  'draw a city skyline at night',
+  'draw a ladybird on a leaf'
 ];
-
-const HAPPY_ROBOT_PROMPT = 'draw a happy robot';
-const HAPPY_ROBOT_CODE = `penup()
-home()
-pendown()
-# Draw the robot head
-color("gray")
-pensize(3)
-penup()
-goto(-100, 120)
-pendown()
-beginfill()
-repeat(2) {
-  forward(200)
-  right(90)
-  forward(160)
-  right(90)
-}
-endfill()
-# Draw the left eye
-color("white")
-penup()
-goto(-55, 55)
-setheading(0)
-pendown()
-beginfill()
-circle(18)
-endfill()
-color("black")
-penup()
-goto(-39, 61)
-pendown()
-dot(10)
-# Draw the right eye
-color("white")
-penup()
-goto(25, 55)
-setheading(0)
-pendown()
-beginfill()
-circle(18)
-endfill()
-color("black")
-penup()
-goto(41, 61)
-pendown()
-dot(10)
-# Draw a nice smiling mouth as a curved arc, not a circle
-color("green")
-pensize(5)
-penup()
-goto(-60, 10)
-pendown()
-setheading(315)
-repeat(18) {
-  forward(7)
-  left(5)
-}
-# Draw the antenna
-color("black")
-pensize(3)
-penup()
-goto(0, 120)
-setheading(90)
-pendown()
-forward(45)
-color("red")
-dot(18)
-# Draw the robot body
-color("gray")
-pensize(3)
-penup()
-goto(-80, -40)
-setheading(0)
-pendown()
-beginfill()
-repeat(2) {
-  forward(160)
-  right(90)
-  forward(170)
-  right(90)
-}
-endfill()
-# Draw the control panel on the body
-color("black")
-pensize(2)
-penup()
-goto(-35, -90)
-setheading(0)
-pendown()
-repeat(2) {
-  forward(70)
-  right(90)
-  forward(50)
-  right(90)
-}
-color("red")
-penup()
-goto(-20, -105)
-pendown()
-dot(12)
-color("blue")
-penup()
-goto(0, -105)
-pendown()
-dot(12)
-color("green")
-penup()
-goto(20, -105)
-pendown()
-dot(12)
-# Draw the left arm
-color("black")
-pensize(4)
-penup()
-goto(-80, -60)
-setheading(180)
-pendown()
-forward(55)
-right(45)
-forward(40)
-dot(16)
-# Draw the right arm
-color("black")
-penup()
-goto(80, -60)
-setheading(0)
-pendown()
-forward(55)
-left(45)
-forward(40)
-color("black")
-dot(16)
-# Draw the left leg
-color("black")
-pensize(5)
-penup()
-goto(-35, -210)
-setheading(270)
-pendown()
-forward(70)
-right(90)
-forward(25)
-# Draw the right leg
-color("black")
-penup()
-goto(35, -210)
-setheading(270)
-pendown()
-forward(70)
-left(90)
-forward(25)`;
 
 const MIN_SPEED = 1;
 const MAX_SPEED = 10;
@@ -177,8 +28,16 @@ const PROVIDER_TOKEN_URLS = {
   gemini: 'https://aistudio.google.com/app/apikey',
   custom: ''
 };
+const AI_REVIEW_HINT = 'Suggest → Review → Edit: let the AI guess, then fix the code.';
+const EXAMPLES_REVIEW_HINT = 'Pick → Read → Change: start from a ready-made drawing, then change the code to make it yours.';
+const EXAMPLE_THUMBNAIL_WIDTH = 320;
+const EXAMPLE_THUMBNAIL_HEIGHT = 240;
+// Ready-made drawings shown on the intro page so visitors can start with one click.
+const SHOWCASE_EXAMPLE_IDS = ['turtle', 'rocket', 'rainbow-rosette', 'cat-face'];
 
+const skipLink = document.querySelector('#skip-link');
 const introPage = document.querySelector('#intro-page');
+const introShowcaseGrid = document.querySelector('#intro-showcase-grid');
 const introStartButton = document.querySelector('#intro-start-button');
 const studio = document.querySelector('#studio');
 const promptModal = document.querySelector('#prompt-modal');
@@ -213,6 +72,8 @@ const promptInput = document.querySelector('#prompt-input');
 const generateButton = document.querySelector('#generate-button');
 const loadingText = document.querySelector('#loading-text');
 const chipList = document.querySelector('#chip-list');
+const examplesGrid = document.querySelector('#examples-grid');
+const examplesSetupAiButton = document.querySelector('#examples-setup-ai-button');
 
 const canvas = document.querySelector('#turtle-canvas');
 const replayButton = document.querySelector('#replay-button');
@@ -246,7 +107,7 @@ const explainTabContent = document.querySelector('#explain-tab-content');
 const savedTabContent = document.querySelector('#saved-tab-content');
 const debugTabContent = document.querySelector('#debug-tab-content');
 const communityTabContent = document.querySelector('#community-tab-content');
-const communityNoTokenNotice = document.querySelector('#community-no-token-notice');
+const tabList = document.querySelector('[role="tablist"]');
 const explainLoading = document.querySelector('#explain-loading');
 const explainError = document.querySelector('#explain-error');
 const explainErrorMessage = document.querySelector('#explain-error-message');
@@ -267,6 +128,7 @@ const COMMUNITY_GALLERY_PAGE_SIZE = 9;
 const TOAST_DURATION_MS = 2600;
 
 const ctx = canvas.getContext('2d');
+const mainSurface = { ctx, width: canvas.width, height: canvas.height };
 const spriteCanvas = document.querySelector('#turtle-sprite-canvas');
 const spCtx = spriteCanvas.getContext('2d');
 const CLIENT_SESSION_ID = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
@@ -286,7 +148,7 @@ const state = {
   lintErrorLines: new Set(),
   activeExecutionLine: null,
   tokenModalStep: 1,
-  hasToken: false,
+  aiAvailable: false,
   hasSeenSessionToken: false,
   lastSessionTokenProvider: null,
   serverFallbackAvailable: false,
@@ -315,10 +177,8 @@ function addDebugLogEntry(message, type = 'info', data = null) {
 
   if (data) {
     const dataDiv = document.createElement('pre');
+    dataDiv.className = 'debug-data';
     dataDiv.textContent = JSON.stringify(data, null, 2);
-    dataDiv.style.margin = '0.25rem 0 0 0';
-    dataDiv.style.fontSize = '0.8rem';
-    dataDiv.style.overflow = 'auto';
     entry.append(dataDiv);
   }
 
@@ -393,7 +253,7 @@ async function showExplainResult({ title, description, explanation, note, review
   explainError.hidden = true;
   explainResult.hidden = false;
   transparencyNote.textContent = note || '';
-  reviewHint.textContent = reviewHintText || 'Suggest → Review → Edit: let the AI guess, then fix the code.';
+  reviewHint.textContent = reviewHintText || defaultReviewHint();
   setWarnings(warnings || []);
   setSuggestions(suggestions || []);
 
@@ -455,6 +315,7 @@ function switchToTab(tabName) {
   for (const btn of allButtons) {
     btn.classList.remove('active');
     btn.setAttribute('aria-selected', 'false');
+    btn.tabIndex = -1;
   }
   for (const content of allContents) {
     content.classList.remove('active');
@@ -471,8 +332,32 @@ function switchToTab(tabName) {
   if (tab) {
     tab.button.classList.add('active');
     tab.button.setAttribute('aria-selected', 'true');
+    tab.button.tabIndex = 0;
     tab.content.classList.add('active');
   }
+}
+
+// Arrow/Home/End keys move between tabs (WAI-ARIA tabs pattern). The tab's own click handler does the switching.
+function handleTabListKeydown(event) {
+  const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+  if (!keys.includes(event.key)) {
+    return;
+  }
+
+  const tabs = Array.from(tabList.querySelectorAll('[role="tab"]')).filter((tab) => tab.offsetParent !== null);
+  const currentIndex = tabs.indexOf(document.activeElement);
+  if (currentIndex === -1) {
+    return;
+  }
+
+  event.preventDefault();
+  let nextIndex = currentIndex;
+  if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+  if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+  if (event.key === 'Home') nextIndex = 0;
+  if (event.key === 'End') nextIndex = tabs.length - 1;
+  tabs[nextIndex].focus();
+  tabs[nextIndex].click();
 }
 
 function createCorrelationId() {
@@ -762,7 +647,7 @@ function applySavedProject(project) {
   explainDescriptionEl.textContent = project.explainDescription || '';
   aiOverview.textContent = project.aiOverview || '';
   transparencyNote.textContent = project.transparencyNote || '';
-  reviewHint.textContent = project.reviewHint || 'Suggest → Review → Edit: let the AI guess, then fix the code.';
+  reviewHint.textContent = project.reviewHint || defaultReviewHint();
   setWarnings(project.warnings || []);
   setSuggestions(project.suggestions || []);
   explainLoading.hidden = true;
@@ -842,19 +727,19 @@ function saveToHistory() {
   renderSavedProjects();
 }
 
-function applyCommunityGalleryItem(item) {
+// Loads a drawing that came with its own code and explanation (ready-made or community) into the studio.
+function applyLoadedDrawing({ prompt, code, title, description, explanation, note, hint, suggestions = [] }) {
   cancelTypingAnimation();
-  promptInput.value = item.prompt || '';
-  codeEditor.value = item.code || '';
-  animateToggle.checked = true;
-  state.aiCode = item.code || '';
-  explainTitleEl.textContent = item.title || 'Community drawing';
-  explainDescriptionEl.textContent = item.description || '';
-  aiOverview.textContent = item.explanation || '';
-  transparencyNote.textContent = 'Loaded from the community gallery.';
-  reviewHint.textContent = 'Edit it, then press Run again to make it your own.';
+  promptInput.value = prompt || '';
+  codeEditor.value = code || '';
+  state.aiCode = code || '';
+  explainTitleEl.textContent = title || '';
+  explainDescriptionEl.textContent = description || '';
+  aiOverview.textContent = explanation || '';
+  transparencyNote.textContent = note || '';
+  reviewHint.textContent = hint || defaultReviewHint();
   setWarnings([]);
-  setSuggestions([]);
+  setSuggestions(suggestions);
   explainLoading.hidden = true;
   explainError.hidden = true;
   explainResult.hidden = false;
@@ -863,6 +748,94 @@ function applyCommunityGalleryItem(item) {
   updateElementVisibility(explainTitleEl);
   updateElementVisibility(explainDescriptionEl);
   updateElementVisibility(aiOverview);
+}
+
+function applyCommunityGalleryItem(item) {
+  animateToggle.checked = true;
+  applyLoadedDrawing({
+    prompt: item.prompt,
+    code: item.code,
+    title: item.title || 'Community drawing',
+    description: item.description,
+    explanation: item.explanation,
+    note: 'Loaded from the community gallery.',
+    hint: 'Edit it, then press Run again to make it your own.'
+  });
+}
+
+function loadExample(example, { source = 'picker' } = {}) {
+  closePromptModal();
+  switchToTab('explain');
+  applyLoadedDrawing({
+    prompt: example.prompt,
+    code: example.code,
+    title: example.title,
+    description: example.description,
+    explanation: example.explanation,
+    note: 'Ready-made drawing — no AI used.',
+    suggestions: example.suggestions
+  });
+  runEditedCode({ updateExplanation: false });
+  emitClientTelemetry('example_loaded', { exampleId: example.id, mode: document.body.dataset.mode, source });
+}
+
+function renderExampleThumbnail(thumbnailCanvas, code) {
+  const thumbnailCtx = thumbnailCanvas.getContext('2d');
+  const scale = thumbnailCanvas.width / canvas.width;
+  thumbnailCtx.setTransform(scale, 0, 0, scale, 0, 0);
+  // Keep lines at least one screen pixel wide so thin strokes survive the scale-down.
+  const surface = { ctx: thumbnailCtx, width: canvas.width, height: canvas.height, minLineWidth: 1 / scale };
+  clearSurface(surface);
+
+  const result = parseDisplayCode(code);
+  if (result.valid) {
+    drawPlan(result.executionPlan, surface);
+  }
+}
+
+function createExampleCard(example, onSelect) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'example-card';
+  card.title = example.description;
+
+  const thumbnail = document.createElement('canvas');
+  thumbnail.width = EXAMPLE_THUMBNAIL_WIDTH;
+  thumbnail.height = EXAMPLE_THUMBNAIL_HEIGHT;
+  thumbnail.className = 'example-thumbnail';
+  thumbnail.setAttribute('aria-hidden', 'true');
+  renderExampleThumbnail(thumbnail, example.code);
+
+  const label = document.createElement('span');
+  label.className = 'example-title';
+  label.textContent = example.title;
+
+  card.append(thumbnail, label);
+  card.addEventListener('click', () => onSelect(example));
+  return card;
+}
+
+function renderExamplePicker() {
+  examplesGrid.innerHTML = '';
+
+  for (const example of EXAMPLES) {
+    examplesGrid.append(createExampleCard(example, loadExample));
+  }
+}
+
+function renderIntroShowcase() {
+  introShowcaseGrid.innerHTML = '';
+
+  for (const id of SHOWCASE_EXAMPLE_IDS) {
+    const example = EXAMPLES.find((candidate) => candidate.id === id);
+    if (!example) {
+      continue;
+    }
+    introShowcaseGrid.append(createExampleCard(example, () => {
+      enterStudio();
+      loadExample(example, { source: 'intro-showcase' });
+    }));
+  }
 }
 
 function renderCommunityGallery(items = []) {
@@ -969,7 +942,7 @@ function renderCommunityGallery(items = []) {
     const playButton = card.querySelector('.community-play-button');
     playButton.addEventListener('click', () => {
       applyCommunityGalleryItem(item);
-      runEditedCode();
+      runEditedCode({ updateExplanation: false });
       codeEditor.scrollIntoView({ behavior: 'smooth', block: 'center' });
       codeEditor.focus();
     });
@@ -1001,7 +974,8 @@ async function submitCommunityDrawing(event) {
   const payload = {
     name: communityName.value,
     email: communityEmail.value,
-    prompt: promptInput.value,
+    // The server needs a prompt; hand-written drawings in ready-made mode may not have one.
+    prompt: promptInput.value.trim() || explainTitleEl.textContent.trim() || 'My own drawing',
     code: codeEditor.value,
     metadata
   };
@@ -1038,7 +1012,8 @@ function openPromptModal() {
   } else {
     promptModal.setAttribute('open', 'open');
   }
-  promptInput.focus();
+  const focusTarget = state.aiAvailable ? promptInput : examplesGrid.querySelector('button');
+  focusTarget?.focus();
 }
 
 function closePromptModal() {
@@ -1103,12 +1078,14 @@ function closeTokenModal() {
 function enterIntroPage() {
   studio.hidden = true;
   introPage.hidden = false;
+  skipLink.href = '#intro-page';
   window.scrollTo(0, 0);
 }
 
 function enterStudio({ openPrompt = false } = {}) {
   introPage.hidden = true;
   studio.hidden = false;
+  skipLink.href = '#main-content';
   window.scrollTo(0, 0);
 
   if (openPrompt) {
@@ -1119,11 +1096,14 @@ function enterStudio({ openPrompt = false } = {}) {
 }
 
 function setAiConnectionBadge(status) {
+  aiConnectionBadge.dataset.state = status.hasToken || status.serverFallbackAvailable ? 'on' : 'off';
   if (status.hasToken) {
     aiConnectionBadge.textContent = `AI: ${status.provider}`;
+    aiConnectionBadge.title = 'Change AI settings';
     return;
   }
-  aiConnectionBadge.textContent = status.serverFallbackAvailable ? 'AI: Server key' : 'AI: Optional';
+  aiConnectionBadge.textContent = status.serverFallbackAvailable ? 'AI: Server key' : 'AI: Off';
+  aiConnectionBadge.title = status.serverFallbackAvailable ? 'Change AI settings' : 'Add an API key to draw with AI';
 }
 
 function selectedProviderTokenUrl(provider) {
@@ -1171,18 +1151,27 @@ function setSessionNotice(message = '', link = '') {
   updateElementVisibility(sessionNotice);
 }
 
-function updateApiGatedUi(hasToken) {
-  state.hasToken = hasToken;
-  const tokenRequired = !hasToken;
-  
-  // Generate button: disable if no token
-  generateButton.disabled = tokenRequired;
-  generateButton.setAttribute('aria-disabled', String(tokenRequired));
-  generateButton.title = tokenRequired 
-    ? 'Set up an API key to generate code from prompts' 
-    : 'Generate turtle code from your prompt';
-  
-  // Community submission is always available regardless of token
+function defaultReviewHint() {
+  return state.aiAvailable ? AI_REVIEW_HINT : EXAMPLES_REVIEW_HINT;
+}
+
+// Switches the whole UI between "with AI" and ready-made-only mode.
+// CSS hides .ai-only / .examples-only elements based on body[data-mode].
+function applyAiMode(aiAvailable) {
+  const hintWasDefault = [AI_REVIEW_HINT, EXAMPLES_REVIEW_HINT].includes(reviewHint.textContent);
+  state.aiAvailable = aiAvailable;
+  document.body.dataset.mode = aiAvailable ? 'ai' : 'examples';
+
+  generateButton.disabled = !aiAvailable || state.isGenerating;
+  generateButton.setAttribute('aria-disabled', String(generateButton.disabled));
+
+  if (hintWasDefault) {
+    reviewHint.textContent = defaultReviewHint();
+  }
+
+  if (!aiAvailable && debugTabButton.classList.contains('active')) {
+    switchToTab('explain');
+  }
 }
 
 function setTokenStatusUi(status) {
@@ -1203,11 +1192,10 @@ function setTokenStatusUi(status) {
   } else if (status.serverFallbackAvailable) {
     tokenStatus.textContent = '';
   } else {
-    tokenStatus.textContent = 'No API key set. You can still use saved examples or edit code manually.';
+    tokenStatus.textContent = '';
   }
-  
-  // Update API-gated UI based on token availability
-  updateApiGatedUi(Boolean(status.hasToken) || Boolean(status.serverFallbackAvailable));
+
+  applyAiMode(Boolean(status.hasToken) || Boolean(status.serverFallbackAvailable));
 }
 
 async function ensureAiAccessForInteraction() {
@@ -1215,7 +1203,7 @@ async function ensureAiAccessForInteraction() {
 
   await refreshTokenStatus();
 
-  if (state.hasToken || state.serverFallbackAvailable) {
+  if (state.aiAvailable) {
     return { ok: true, message: '' };
   }
 
@@ -1223,14 +1211,14 @@ async function ensureAiAccessForInteraction() {
   const tokenUrl = selectedProviderTokenUrl(provider);
 
   if (hadSessionTokenBefore) {
-    const message = 'Your session API key expired after 6 hours. Please add your API key again to continue.';
+    const message = 'Your session API key expired after 6 hours. Add your API key again to keep drawing with AI, or pick a ready-made drawing.';
     setSessionNotice(message, tokenUrl);
     return { ok: false, message };
   }
 
   return {
     ok: false,
-    message: 'You need to set up an API key to continue. Please add an API key in the AI setup panel.'
+    message: 'AI is not set up for this session. Add an API key to draw with AI, or pick a ready-made drawing.'
   };
 }
 
@@ -1372,9 +1360,7 @@ async function removeSessionToken() {
 
 function clearCanvas() {
   stopAnimation();
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  clearSurface(mainSurface);
   spCtx.clearRect(0, 0, spriteCanvas.width, spriteCanvas.height);
 }
 
@@ -1424,6 +1410,11 @@ function highlightLine(lineNumber) {
 }
 
 function normalizeLineNumber(lineNumber, totalLines) {
+  // Number(null) is 0, which the 0-based fallback below would turn into line 1.
+  if (lineNumber === null || lineNumber === undefined || lineNumber === '') {
+    return null;
+  }
+
   const parsed = Number(lineNumber);
   if (!Number.isFinite(parsed)) {
     return null;
@@ -1678,102 +1669,6 @@ function smokePuffAndVanish(cx, cy, onDone) {
   state.animationRaf = requestAnimationFrame(frame);
 }
 
-function runSingleCommand(command, turtle) {
-  switch (command.cmd) {
-    case 'penup':
-      turtle.penDown = false;
-      break;
-    case 'pendown':
-      turtle.penDown = true;
-      break;
-    case 'setheading':
-      turtle.heading = command.value;
-      break;
-    case 'left':
-      turtle.heading += command.value;
-      break;
-    case 'right':
-      turtle.heading -= command.value;
-      break;
-    case 'goto': {
-      const nextX = command.x;
-      const nextY = command.y;
-      if (turtle.penDown) {
-        ctx.beginPath();
-        ctx.strokeStyle = turtle.strokeColor;
-        ctx.lineWidth = turtle.penSize;
-        ctx.moveTo(toCanvasX(turtle.x), toCanvasY(turtle.y));
-        ctx.lineTo(toCanvasX(nextX), toCanvasY(nextY));
-        ctx.stroke();
-      }
-      turtle.x = nextX;
-      turtle.y = nextY;
-      break;
-    }
-    case 'forward':
-    case 'backward': {
-      const multiplier = command.cmd === 'forward' ? 1 : -1;
-      const radians = (Math.PI / 180) * turtle.heading;
-      const nextX = turtle.x + Math.cos(radians) * command.value * multiplier;
-      const nextY = turtle.y + Math.sin(radians) * command.value * multiplier;
-      if (turtle.penDown) {
-        ctx.beginPath();
-        ctx.strokeStyle = turtle.strokeColor;
-        ctx.lineWidth = turtle.penSize;
-        ctx.moveTo(toCanvasX(turtle.x), toCanvasY(turtle.y));
-        ctx.lineTo(toCanvasX(nextX), toCanvasY(nextY));
-        ctx.stroke();
-      }
-      turtle.x = nextX;
-      turtle.y = nextY;
-      break;
-    }
-    case 'color':
-      turtle.strokeColor = command.value;
-      turtle.fillColor = command.value;
-      break;
-    case 'pensize':
-      turtle.penSize = Math.max(1, command.value);
-      break;
-    case 'circle':
-      ctx.beginPath();
-      ctx.strokeStyle = turtle.strokeColor;
-      ctx.lineWidth = turtle.penSize;
-      ctx.arc(toCanvasX(turtle.x), toCanvasY(turtle.y), Math.abs(command.value), 0, Math.PI * 2);
-      ctx.stroke();
-      break;
-    case 'dot':
-      ctx.beginPath();
-      ctx.fillStyle = turtle.fillColor;
-      ctx.arc(toCanvasX(turtle.x), toCanvasY(turtle.y), Math.abs(command.value) / 2, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    case 'beginfill':
-      turtle.fillMode = true;
-      ctx.beginPath();
-      ctx.moveTo(toCanvasX(turtle.x), toCanvasY(turtle.y));
-      break;
-    case 'endfill':
-      if (turtle.fillMode) {
-        ctx.closePath();
-        ctx.fillStyle = turtle.fillColor;
-        ctx.fill();
-      }
-      turtle.fillMode = false;
-      break;
-    case 'home':
-      turtle.x = 0;
-      turtle.y = 0;
-      turtle.heading = 0;
-      break;
-    case 'clear':
-      clearCanvas();
-      break;
-    default:
-      break;
-  }
-}
-
 function stopAnimation() {
   if (state.animationTimer) {
     clearTimeout(state.animationTimer);
@@ -1794,29 +1689,18 @@ function renderProgram(program, executionPlan = [], animate = true) {
   clearCanvas();
   canvas.style.background = program.settings?.background || '#ffffff';
 
-  const turtle = {
-    x: 0,
-    y: 0,
-    heading: 0,
-    penDown: true,
-    strokeColor: '#111111',
-    fillColor: '#111111',
-    penSize: 2,
-    fillMode: false
-  };
-
   if (!Array.isArray(executionPlan) || executionPlan.length === 0) {
     return;
   }
 
   if (!animate) {
-    for (const command of executionPlan) {
-      runSingleCommand(command, turtle);
-    }
+    const finalTurtle = drawPlan(executionPlan, mainSurface);
     spCtx.clearRect(0, 0, spriteCanvas.width, spriteCanvas.height);
-    drawTurtleSprite(spCtx, toCanvasX(turtle.x), toCanvasY(turtle.y), turtle.heading);
+    drawTurtleSprite(spCtx, toCanvasX(finalTurtle.x), toCanvasY(finalTurtle.y), finalTurtle.heading);
     return;
   }
+
+  const turtle = createTurtle();
 
   let index = 0;
   const speed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, Number(program.settings?.speed) || DEFAULT_SPEED));
@@ -1841,7 +1725,7 @@ function renderProgram(program, executionPlan = [], animate = true) {
     const prevY = turtle.y;
     const prevHeading = turtle.heading;
 
-    runSingleCommand(command, turtle);
+    runTurtleCommand(command, turtle, mainSurface);
     // Update the overlay to show which line is currently executing
     if (command.line !== null) {
       state.activeExecutionLine = command.line;
@@ -1899,10 +1783,6 @@ function flattenCommands(commands) {
   return result;
 }
 
-function isHappyRobotPrompt(prompt) {
-  return String(prompt || '').trim().toLowerCase() === HAPPY_ROBOT_PROMPT;
-}
-
 async function doGenerate() {
   if (state.isGenerating) {
     return;
@@ -1910,9 +1790,9 @@ async function doGenerate() {
 
   const accessCheck = await ensureAiAccessForInteraction();
   if (!accessCheck.ok) {
-    switchToTab('explain');
-    showExplainError(accessCheck.message);
-    openTokenModal(1);
+    // refreshTokenStatus has already switched the studio to ready-made mode, so the picker is what's left to show.
+    showToast(accessCheck.message, { type: 'error', duration: 6000 });
+    openPromptModal();
     return;
   }
 
@@ -1925,25 +1805,6 @@ async function doGenerate() {
   clearDebugLog();
 
   try {
-    if (isHappyRobotPrompt(promptInput.value)) {
-      state.aiCode = HAPPY_ROBOT_CODE;
-      codeEditor.value = HAPPY_ROBOT_CODE;
-      syncHighlight();
-
-      showExplainResult({
-        title: 'Happy Robot',
-        description: 'Built-in example: a friendly robot drawn with turtle code.',
-        explanation: 'Built-in example: happy robot.',
-        note: 'This result uses a local hardcoded example and bypasses AI generation.',
-        reviewHintText: 'Suggest → Review → Edit: let the AI guess, then fix the code.',
-        warnings: [],
-        suggestions: []
-      });
-
-      runEditedCode();
-      return;
-    }
-
     const response = await apiFetch('/api/generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1981,7 +1842,7 @@ async function doGenerate() {
       description: payload.program.description || '',
       explanation: payload.aiOverview || payload.program.explanation || '',
       note: payload.transparencyNote || '',
-      reviewHintText: payload.workflowHint || 'Suggest → Review → Edit: let the AI guess, then fix the code.',
+      reviewHintText: payload.workflowHint || AI_REVIEW_HINT,
       warnings: payload.warnings || [],
       suggestions: payload.suggestions || []
     });
@@ -2010,7 +1871,7 @@ async function generateFromPrompt(event) {
   await doGenerate();
 }
 
-function runEditedCode() {
+function runEditedCode({ updateExplanation = true } = {}) {
   clearLintErrors();
 
   const result = parseDisplayCode(codeEditor.value);
@@ -2020,6 +1881,8 @@ function runEditedCode() {
     emitClientTelemetry('validate_lint_error', {
       message: normalizeErrorMessage({ message: firstError.message })
     });
+    // Stop any drawing still in progress: it belongs to the old code and would keep highlighting lines in the new code.
+    stopAnimation();
     showLintError(firstError);
     return;
   }
@@ -2032,7 +1895,9 @@ function runEditedCode() {
   state.currentProgram = program;
   state.currentPlan = result.executionPlan || flattenCommands(program.commands);
   state.currentCode = codeEditor.value;
-  aiOverview.textContent = program.explanation;
+  if (updateExplanation) {
+    aiOverview.textContent = program.explanation;
+  }
 
   renderProgram(program, state.currentPlan, animateToggle.checked);
   saveDraftProject();
@@ -2055,7 +1920,7 @@ function copyCode() {
 }
 
 function setupPromptChips() {
-  for (const prompt of EXAMPLE_PROMPTS) {
+  for (const prompt of AI_IDEA_PROMPTS) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chip';
@@ -2112,8 +1977,12 @@ skipSplashButton.addEventListener('click', () => {
 });
 openPromptButton.addEventListener('click', openPromptModal);
 closePromptButton.addEventListener('click', closePromptModal);
+examplesSetupAiButton.addEventListener('click', () => {
+  closePromptModal();
+  openTokenModal(1);
+});
 promptForm.addEventListener('submit', generateFromPrompt);
-runButton.addEventListener('click', runEditedCode);
+runButton.addEventListener('click', () => runEditedCode());
 restoreButton.addEventListener('click', restoreAiCode);
 if (copyButton) {
   copyButton.addEventListener('click', copyCode);
@@ -2134,6 +2003,7 @@ replayButton.addEventListener('click', () => {
 });
 clearButton.addEventListener('click', clearCanvas);
 
+tabList.addEventListener('keydown', handleTabListKeydown);
 explainTabButton.addEventListener('click', () => switchToTab('explain'));
 savedTabButton.addEventListener('click', () => switchToTab('saved'));
 debugTabButton.addEventListener('click', () => switchToTab('debug'));
@@ -2177,12 +2047,14 @@ if (helpModal) {
 
 syncProviderDefaults();
 setTokenModalStep(1);
-updateApiGatedUi(false); // Initialize with no token until status is loaded
+applyAiMode(false); // Start in ready-made mode until the token status has loaded
 refreshTokenStatus({ bypassIntroOnToken: true }).catch(() => {
   setTokenStatusUi({ hasToken: false, serverFallbackAvailable: false, provider: null });
 });
 emitClientTelemetry('client_app_loaded');
 setupPromptChips();
+renderExamplePicker();
+renderIntroShowcase();
 loadDraftProject();
 renderSavedProjects();
 refreshCommunityGallery().catch(() => {

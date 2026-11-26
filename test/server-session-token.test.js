@@ -4,6 +4,11 @@ const path = require('node:path');
 const os = require('node:os');
 
 process.env.ADMIN_PORTAL_PASSWORD = process.env.ADMIN_PORTAL_PASSWORD || 'test-admin-password';
+// Keep a developer's local .env out of these tests (dotenv never overrides a variable that is already set):
+// no server AI key, and never read from or write test submissions to the real gallery table or webhook.
+process.env.AI_API_KEY = '';
+process.env.COMMUNITY_GALLERY_TABLE_SAS_URL = '';
+process.env.ADMIN_NOTIFICATION_WEBHOOK_URL = '';
 process.env.COMMUNITY_GALLERY_CACHE_FILE = process.env.COMMUNITY_GALLERY_CACHE_FILE
   || path.join(os.tmpdir(), `turtlelab-community-gallery-${Date.now()}-${Math.random().toString(36).slice(2)}.json`);
 const { server } = require('../server');
@@ -141,6 +146,32 @@ test('community gallery submission flow supports admin review and public filteri
   const publicAfterPayload = await publicAfterAccept.json();
   assert.equal(publicAfterPayload.items.length, 1);
   assert.equal(Object.hasOwn(publicAfterPayload.items[0], 'email'), false);
+});
+
+test('generate is rejected when no AI key is available', async (t) => {
+  await new Promise((resolve, reject) => {
+    server.listen(0, '127.0.0.1', (error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+      resolve();
+    });
+  });
+  t.after(() => {
+    server.close();
+  });
+
+  const { port } = server.address();
+  const response = await fetch(`http://127.0.0.1:${port}/api/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'draw a house and a tree' })
+  });
+
+  assert.equal(response.status, 403);
+  const payload = await response.json();
+  assert.match(payload.error, /not set up/i);
 });
 
 test('session token API stores custom provider model and base URL', async (t) => {

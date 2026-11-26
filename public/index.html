@@ -1,46 +1,158 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Turtle Flow AI — AI Turtle Playground</title>
+    <title>Turtlescript — Free Turtle Coding Playground for Kids</title>
+    <meta
+      name="description"
+      content="A free coding playground for kids: watch a friendly turtle draw pictures from simple code, then change the code to make them your own. No sign-up needed."
+    />
+    <link rel="canonical" href="https://turtlescript.fun/" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta name="theme-color" content="#ec4899" />
+    <meta name="application-name" content="Turtlescript" />
+    <meta name="apple-mobile-web-app-title" content="Turtlescript" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Turtlescript" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://turtlescript.fun/" />
+    <meta property="og:title" content="Turtlescript — Learn to code by drawing with a friendly turtle" />
+    <meta
+      property="og:description"
+      content="A free coding playground for kids. Watch the turtle draw, read the code line by line, then change it to make the picture your own."
+    />
+    <meta property="og:image" content="https://turtlescript.fun/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The Turtlescript logo next to a rocket and a turtle drawn by turtle code, with a short repeat loop code sample."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href="/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://turtlescript.fun/#website",
+            "name": "Turtlescript",
+            "url": "https://turtlescript.fun/",
+            "inLanguage": "en-GB"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://turtlescript.fun/#app",
+            "name": "Turtlescript",
+            "url": "https://turtlescript.fun/",
+            "description": "A free coding playground for kids: watch a friendly turtle draw pictures from simple code, then change the code to make them your own.",
+            "image": "https://turtlescript.fun/og-image.png",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript and a modern web browser.",
+            "inLanguage": "en-GB",
+            "isAccessibleForFree": true,
+            "isPartOf": { "@id": "https://turtlescript.fun/#website" },
+            "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+            "teaches": ["Sequencing", "Loops", "Angles", "Coordinates", "Debugging"],
+            "keywords": "coding for kids, turtle graphics, learn to code, drawing with code, programming for beginners"
+          }
+        ]
+      }
+    </script>
   </head>
-  <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-    <section id="intro-page" class="intro-page" aria-labelledby="intro-title">
+  <body data-mode="examples">
+    <a id="skip-link" href="#intro-page" class="skip-link">Skip to main content</a>
+
+    <noscript>
+      <p class="noscript-notice">Turtlescript needs JavaScript to draw. Please turn it on to start coding with the turtle.</p>
+    </noscript>
+
+    <main id="intro-page" class="intro-page" aria-labelledby="intro-title" tabindex="-1">
       <div class="intro-grid">
         <div class="intro-copy">
-          <img src="/logo.png" alt="Turtle Flow AI logo" class="intro-logo" />
+          <h1 id="intro-title" class="intro-title">
+            <img src="/favicon.svg" alt="" class="brand-mark" width="72" height="72" />
+            <span class="brand-wordmark">Turtlescript</span>
+          </h1>
           <p class="intro-lead">
-            Turtle Flow AI turns plain-English drawing ideas into safe turtle code, animates the result on the canvas,
-            and explains what the program is doing so you can inspect it, learn from it, and improve it.
+            Turtlescript is a free coding playground for kids where a little turtle draws pictures from simple code.
+            Watch it draw, read the code line by line, then change it to make the picture your own.
           </p>
           <p class="intro-body">
-            Start with a prompt, let the app suggest a drawing program, then review the generated code, edit it by hand,
-            replay the turtle path, and save versions you want to keep. If you want live AI generation through your own
-            provider account, you can add a session-only API key here before entering the studio.
+            Draw with AI to describe any idea in plain English and get safe turtle code back, or explore without AI and
+            start from a set of ready-made drawings. Either way you can edit the code, replay the turtle and save the
+            versions you want to keep.
           </p>
+          <ol class="intro-steps">
+            <li class="intro-step">
+              <span class="intro-step-number" aria-hidden="true">1</span>
+              <span><strong>Pick</strong> a drawing, or describe your own idea.</span>
+            </li>
+            <li class="intro-step">
+              <span class="intro-step-number" aria-hidden="true">2</span>
+              <span><strong>Watch</strong> the turtle draw it, one line of code at a time.</span>
+            </li>
+            <li class="intro-step">
+              <span class="intro-step-number" aria-hidden="true">3</span>
+              <span><strong>Change</strong> the code with new colours, sizes and repeats.</span>
+            </li>
+          </ol>
           <!-- <div class="button-row intro-actions">
             <button id="intro-start-button" type="button">Start Drawing</button>
           </div> -->
         </div>
 
         <section class="panel intro-setup" aria-labelledby="setup-title">
-          <h2 id="setup-title">AI setup</h2>
-          <p class="panel-subtitle">Enter your own API key if you want the app to use your AI provider of choice to assist with drawing (recommended!). Keys stay only in server memory for this session. Only limited functionality is available without an API key. </p>
-          <div class="ai-setup-launch">
-            <button id="open-token-modal-button" type="button">Set Up AI Provider</button>
-            <button id="skip-splash-button" type="button" class="secondary-button">Continue Without Key</button>
+          <h2 id="setup-title">How do you want to start?</h2>
+          <div class="intro-choices">
+            <div class="intro-choice">
+              <h3><span class="choice-icon" aria-hidden="true">✨</span> Draw with AI</h3>
+              <p class="panel-subtitle">
+                Describe anything and the AI writes the turtle code. Bring your own API key from OpenAI, Anthropic or
+                Gemini. It is kept only in server memory for this session.
+              </p>
+              <button id="open-token-modal-button" type="button">Set Up AI</button>
+            </div>
+            <div class="intro-choice">
+              <h3 class="examples-only"><span class="choice-icon" aria-hidden="true">🐢</span> Explore without AI</h3>
+              <h3 class="ai-only"><span class="choice-icon" aria-hidden="true">🐢</span> Start drawing</h3>
+              <p class="panel-subtitle examples-only">
+                No key needed. Pick a ready-made drawing, watch the turtle draw it, then change the code yourself.
+              </p>
+              <p class="panel-subtitle ai-only">AI is already set up on this server, so you can jump straight in.</p>
+              <button id="skip-splash-button" type="button" class="secondary-button">
+                <span class="examples-only">Explore Drawings</span>
+                <span class="ai-only">Start Drawing</span>
+              </button>
+            </div>
           </div>
           <p id="token-status" class="token-status" aria-live="polite"></p>
         </section>
       </div>
-    </section>
 
-    <dialog id="token-modal" class="prompt-modal token-modal" aria-labelledby="token-modal-title">
-      <form id="token-form" class="prompt-form token-form" method="dialog">
-        <div class="prompt-header">
+      <section class="intro-showcase" aria-labelledby="showcase-title">
+        <h2 id="showcase-title">Try a drawing</h2>
+        <p class="panel-subtitle">Tap one to watch the turtle draw it, then make it your own.</p>
+        <div id="intro-showcase-grid" class="examples-grid intro-showcase-grid"></div>
+      </section>
+    </main>
+
+    <dialog id="token-modal" class="modal token-modal" aria-labelledby="token-modal-title">
+      <form id="token-form" class="modal-body token-form" method="dialog">
+        <div class="modal-header">
           <div>
             <h2 id="token-modal-title">AI setup</h2>
             <p class="panel-subtitle token-step-caption"><span id="token-step-label">Step 1 of 2</span> <span id="token-step-title">Choose a provider</span></p>
@@ -54,39 +166,43 @@
         </div>
 
         <section id="token-step-1" class="token-step" aria-labelledby="token-step-1-heading">
-          <h3 id="token-step-1-heading">Step 1</h3>
-          <label for="token-provider">Provider</label>
-          <select id="token-provider">
-            <option value="openai">OpenAI</option>
-            <option value="anthropic">Anthropic (Claude)</option>
-            <option value="gemini">Gemini (Google)</option>
-            <option value="custom">Custom compatible API</option>
-          </select>
-          <p class="token-step-help">Pick the provider you want Turtle Flow AI to use for this session.</p>
-          <div class="button-row token-step-actions">
+          <h3 id="token-step-1-heading" class="sr-only">Step 1</h3>
+          <div class="field">
+            <label for="token-provider">Provider</label>
+            <select id="token-provider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="gemini">Gemini (Google)</option>
+              <option value="custom">Custom compatible API</option>
+            </select>
+          </div>
+          <p class="field-help">Pick the provider you want Turtlescript to use for this session.</p>
+          <div class="button-row">
             <button id="token-next-button" type="button">Continue</button>
           </div>
         </section>
 
         <section id="token-step-2" class="token-step" aria-labelledby="token-step-2-heading" hidden>
-          <h3 id="token-step-2-heading">Step 2</h3>
+          <h3 id="token-step-2-heading" class="sr-only">Step 2</h3>
           <div class="token-cta-row">
-            <a id="get-token-link" class="token-link token-link-cta" href="https://platform.openai.com/settings/organization/api-keys" target="_blank" rel="noreferrer">
+            <a id="get-token-link" class="button-link" href="https://platform.openai.com/settings/organization/api-keys" target="_blank" rel="noreferrer">
               Get an API key for <span id="token-provider-summary">OpenAI</span>
             </a>
           </div>
-          <p class="token-step-help">Then paste it below.</p>
-          <label for="token-input">API key</label>
-          <input id="token-input" type="password" autocomplete="off" placeholder="Paste API key" />
-          <div id="token-model-field" class="token-field" hidden>
+          <p class="field-help">Then paste it below.</p>
+          <div class="field">
+            <label for="token-input">API key</label>
+            <input id="token-input" type="password" autocomplete="off" placeholder="Paste API key" />
+          </div>
+          <div id="token-model-field" class="field" hidden>
             <label for="token-model">Model</label>
             <input id="token-model" type="text" autocomplete="off" placeholder="Enter your model name" />
           </div>
-          <div id="token-base-url-field" class="token-field" hidden>
+          <div id="token-base-url-field" class="field" hidden>
             <label for="token-base-url">Base URL</label>
             <input id="token-base-url" type="url" autocomplete="off" placeholder="https://your-compatible-api.example/v1" />
           </div>
-          <div class="button-row token-step-actions">
+          <div class="button-row">
             <button id="token-back-button" type="button" class="secondary-button">Back</button>
             <button id="save-token-button" type="submit">Continue</button>
           </div>
@@ -94,22 +210,32 @@
       </form>
     </dialog>
 
-    <div id="studio" hidden>
+    <div id="studio" class="studio" hidden>
       <header class="topbar">
-        <h1>Turtle Flow AI</h1>
+        <h1 class="brand">
+          <img src="/favicon.svg" alt="" class="brand-mark" width="36" height="36" />
+          <span class="brand-wordmark">Turtlescript</span>
+        </h1>
         <div class="topbar-actions">
-          <button id="ai-connection-badge" type="button" class="ai-connection-badge" title="Configure AI settings">AI: Optional</button>
+          <button id="ai-connection-badge" type="button" class="ai-connection-badge" data-state="off" title="Add an API key to draw with AI">AI: Off</button>
           <button id="logout-button" type="button" class="secondary-button" hidden>Log out</button>
-          <button id="open-prompt-button" type="button">Draw Something Else</button>
+          <button id="open-prompt-button" type="button">
+            <span class="ai-only">Draw Something Else</span>
+            <span class="examples-only">Pick a Drawing</span>
+          </button>
         </div>
       </header>
 
-      <main id="main-content" class="layout">
+      <main id="main-content" class="layout" tabindex="-1">
         <section class="panel canvas-panel" aria-labelledby="canvas-title">
-          <h2 id="canvas-title">Canvas</h2>
-          <p class="panel-subtitle">Watch the turtle drawing happen.</p>
+          <div class="panel-header">
+            <div>
+              <h2 id="canvas-title">Canvas</h2>
+              <p class="panel-subtitle">Watch the turtle drawing happen.</p>
+            </div>
+          </div>
           <div class="canvas-wrapper">
-            <canvas id="turtle-canvas" width="800" height="600" aria-label="Turtle drawing output"></canvas>
+            <canvas id="turtle-canvas" width="800" height="600" role="img" aria-label="Turtle drawing output"></canvas>
             <canvas id="turtle-sprite-canvas" width="800" height="600" aria-hidden="true"></canvas>
             <div id="explain-loading" hidden>
               <span class="explain-spinner" aria-hidden="true"></span>
@@ -118,7 +244,7 @@
           </div>
           <div class="button-row">
             <button id="replay-button" type="button">Replay</button>
-            <button id="clear-button" type="button">Reset Canvas</button>
+            <button id="clear-button" type="button" class="secondary-button">Reset Canvas</button>
             <label class="toggle">
               <input id="animate-toggle" type="checkbox" checked />
               Animate
@@ -127,10 +253,10 @@
         </section>
 
         <section class="panel code-panel" aria-labelledby="code-title">
-          <div class="code-panel-header">
+          <div class="panel-header">
             <div>
               <h2 id="code-title">Code</h2>
-              <p class="panel-subtitle">Review the AI code, then edit it to make it better.</p>
+              <p class="panel-subtitle">Read the code, then edit it to make the drawing your own.</p>
             </div>
             <button id="help-button" type="button" class="help-button" aria-label="Command reference" title="Show command help">?</button>
           </div>
@@ -140,25 +266,23 @@
           </div>
           <div class="button-row">
             <button id="run-button" type="button">Run</button>
-            <button id="restore-button" type="button">Restore AI Version</button>
+            <button id="restore-button" type="button" class="secondary-button">Restore Original</button>
             <!-- <button id="copy-button" type="button">Copy Code</button> -->
-            <button id="save-project-button" type="button">Save Drawing</button>
+            <button id="save-project-button" type="button" class="secondary-button">Save Drawing</button>
           </div>
           <p id="code-error" class="error" aria-live="polite"></p>
         </section>
 
-        <section class="panel explain-panel" aria-label="Explain panel">
-          <div class="tab-header">
-            <div class="tab-buttons">
-                <button id="explain-tab-button" type="button" class="tab-button active" aria-selected="true" aria-controls="explain-tab-content">Explain</button>
-                <button id="saved-tab-button" type="button" class="tab-button" aria-selected="false" aria-controls="saved-tab-content">Saved</button>
-                <button id="debug-tab-button" type="button" class="tab-button" aria-selected="false" aria-controls="debug-tab-content">AI Debug</button>
-                <button id="community-tab-button" type="button" class="tab-button" aria-selected="false" aria-controls="community-tab-content">Community</button>
-              </div>
-            </div>
+        <section class="panel explain-panel" aria-label="Explain, saved drawings and community">
+          <div class="tab-list" role="tablist" aria-label="Drawing details">
+            <button id="explain-tab-button" type="button" class="tab-button active" role="tab" aria-selected="true" aria-controls="explain-tab-content">Explain</button>
+            <button id="saved-tab-button" type="button" class="tab-button" role="tab" aria-selected="false" aria-controls="saved-tab-content" tabindex="-1">Saved</button>
+            <button id="debug-tab-button" type="button" class="tab-button ai-only" role="tab" aria-selected="false" aria-controls="debug-tab-content" tabindex="-1">AI Debug</button>
+            <button id="community-tab-button" type="button" class="tab-button" role="tab" aria-selected="false" aria-controls="community-tab-content" tabindex="-1">Community</button>
+          </div>
 
-          <div id="explain-tab-content" class="tab-content active">
-            <div id="explain-error" hidden>
+          <div id="explain-tab-content" class="tab-content active" role="tabpanel" aria-labelledby="explain-tab-button" tabindex="0">
+            <div id="explain-error" class="callout callout-danger" hidden>
               <p id="explain-error-message" class="explain-error-message" aria-live="assertive"></p>
               <div class="button-row">
                 <button id="explain-retry-button" type="button">Try Again</button>
@@ -166,26 +290,26 @@
             </div>
 
             <div id="explain-result">
-              <p id="transparency-note" class="transparency" hidden></p>
-              <p id="session-notice" class="session-notice" aria-live="polite" hidden></p>
+              <p id="transparency-note" class="callout callout-info transparency" hidden></p>
+              <p id="session-notice" class="callout callout-info session-notice" aria-live="polite" hidden></p>
               <h3 id="explain-title" class="explain-title" hidden></h3>
               <p id="explain-description" class="explain-description" hidden></p>
               <p id="ai-overview" class="ai-overview" hidden></p>
-              <p id="review-hint" class="review-hint">Suggest → Review → Edit: let the AI guess, then fix the code.</p>
-              <ul id="warnings-list" class="warnings" hidden></ul>
-              <div id="suggestions-section" hidden>
+              <p id="review-hint" class="callout callout-success review-hint">Pick → Read → Change: start from a ready-made drawing, then change the code to make it yours.</p>
+              <ul id="warnings-list" class="callout callout-warning warnings" hidden></ul>
+              <div id="suggestions-section" class="suggestions" hidden>
                 <h3>Try this next:</h3>
                 <ul id="suggestions-list"></ul>
               </div>
             </div>
           </div>
 
-          <div id="saved-tab-content" class="tab-content">
+          <div id="saved-tab-content" class="tab-content" role="tabpanel" aria-labelledby="saved-tab-button" tabindex="0">
             <p class="panel-subtitle">Load any previous drawing from this browser.</p>
             <div id="saved-projects" class="saved-projects"></div>
           </div>
 
-          <div id="debug-tab-content" class="tab-content">
+          <div id="debug-tab-content" class="tab-content" role="tabpanel" aria-labelledby="debug-tab-button" tabindex="0">
             <!-- <div class="debug-controls">
               <button id="clear-debug-button" type="button" class="secondary-button">Clear Log</button>
             </div> -->
@@ -194,18 +318,18 @@
             </div>
           </div>
 
-          <div id="community-tab-content" class="tab-content">
+          <div id="community-tab-content" class="tab-content" role="tabpanel" aria-labelledby="community-tab-button" tabindex="0">
             <p class="panel-subtitle">Submit your drawing for admin review and browse approved community artwork.</p>
-            <div id="community-no-token-notice" hidden>
-              <p class="panel-subtitle" style="color: #d97706; margin-bottom: 1rem;">
-                ⚠️ You need to set up an API key to submit drawings to the community. Please add an API key in the AI setup panel at the top.
-              </p>
-            </div>
             <form id="community-submit-form" class="community-submit-form">
-              <label for="community-name">Your name</label>
-              <input id="community-name" type="text" maxlength="120" required />
-              <label for="community-email">Your email (for submission admin only, no newsletters etc)</label>
-              <input id="community-email" type="email" maxlength="200" required />
+              <div class="field">
+                <label for="community-name">Your name</label>
+                <input id="community-name" type="text" maxlength="120" autocomplete="name" required />
+              </div>
+              <div class="field">
+                <label for="community-email">Your email</label>
+                <input id="community-email" type="email" maxlength="200" autocomplete="email" aria-describedby="community-email-help" required />
+                <p id="community-email-help" class="field-help">Only used to tell you about your submission. No newsletters.</p>
+              </div>
               <div class="button-row">
                 <button id="community-submit-button" type="submit">Submit Current Drawing</button>
                 <button id="community-refresh-button" type="button" class="secondary-button">Refresh Gallery</button>
@@ -218,35 +342,52 @@
       </main>
     </div>
 
-    <dialog id="prompt-modal" class="prompt-modal" aria-labelledby="prompt-title">
-      <form id="prompt-form" class="prompt-form" method="dialog">
-        <div class="prompt-header">
-          <h2 id="prompt-title">Prompt</h2>
+    <dialog id="prompt-modal" class="modal prompt-modal" aria-labelledby="prompt-title">
+      <form id="prompt-form" class="modal-body prompt-form" method="dialog">
+        <div class="modal-header">
+          <h2 id="prompt-title">
+            <span class="ai-only">Draw with AI</span>
+            <span class="examples-only">Pick a drawing</span>
+          </h2>
           <button id="close-prompt-button" type="button" class="secondary-button">Close</button>
         </div>
-        <p class="panel-subtitle">Tell the AI what to draw.</p>
-        <label for="prompt-input" class="sr-only">Prompt</label>
-        <textarea
-          id="prompt-input"
-          rows="3"
-          maxlength="240"
-          placeholder="Draw a square house with a red roof and a sun"
-        ></textarea>
-        <div class="button-row">
-          <button id="generate-button" type="submit">Generate</button>
-          <span id="loading-text" class="loading" aria-live="polite"></span>
-        </div>
-        <div class="chip-list" id="chip-list"></div>
+        <section class="ai-only prompt-ai-section" aria-label="Describe a drawing">
+          <p class="panel-subtitle">Tell the AI what to draw.</p>
+          <label for="prompt-input" class="sr-only">Prompt</label>
+          <textarea
+            id="prompt-input"
+            rows="3"
+            maxlength="240"
+            placeholder="Draw a square house with a red roof and a sun"
+          ></textarea>
+          <div class="button-row">
+            <button id="generate-button" type="submit">Generate</button>
+            <span id="loading-text" class="loading" aria-live="polite"></span>
+          </div>
+          <div class="chip-list" id="chip-list"></div>
+        </section>
+        <section class="examples-section" aria-label="Ready-made drawings">
+          <h3 class="ai-only examples-heading">Or pick a ready-made drawing</h3>
+          <p class="panel-subtitle">
+            <span class="ai-only">Instant, no AI needed.</span>
+            <span class="examples-only">Tap a drawing to watch the turtle draw it, then change the code to make it yours.</span>
+          </p>
+          <div id="examples-grid" class="examples-grid"></div>
+          <p class="examples-only examples-ai-cta">
+            Want to describe your own drawing?
+            <button id="examples-setup-ai-button" type="button" class="secondary-button">Set Up AI</button>
+          </p>
+        </section>
       </form>
     </dialog>
 
-    <dialog id="help-modal" class="help-modal" aria-labelledby="help-title">
-      <div class="help-modal-inner">
-        <div class="help-header">
-          <h2 id="help-title">🐢 Commands</h2>
+    <dialog id="help-modal" class="modal help-modal" aria-labelledby="help-title">
+      <div class="modal-body help-modal-inner">
+        <div class="modal-header">
+          <h2 id="help-title"><span aria-hidden="true">🐢</span> Commands</h2>
           <button id="close-help-button" type="button" class="secondary-button">Close</button>
         </div>
-        <p class="help-subtitle">Type these in the Code window, one per line.</p>
+        <p class="panel-subtitle">Type these in the Code window, one per line.</p>
         <div class="help-grid">
           <section class="help-section">
             <h3 class="help-section-title">Moving</h3>
@@ -303,14 +444,15 @@
       </div>
     </dialog>
 
-    <script type="module" src="/app.js"></script>
     <footer class="credit-footer">
       <span>
         made with ❤️ by Felix, Jasper &amp; Keith -
-        <a href="https://turtleflow.ai" target="_blank" rel="noreferrer">turtleflow.ai</a>
+        <a href="https://turtlescript.fun" target="_blank" rel="noreferrer">turtlescript.fun</a>
         |
         <a href="https://github.com/keithl8041/turtlelab" target="_blank" rel="noreferrer">GitHub</a>
       </span>
     </footer>
+
+    <script type="module" src="/app.js"></script>
   </body>
 </html>

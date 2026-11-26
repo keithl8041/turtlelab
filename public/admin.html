@@ -1,18 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TurtleLab Admin</title>
+    <title>Turtlescript Admin</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <main class="admin-page">
+      <header>
+        <p class="brand">
+          <img src="/favicon.svg" alt="" class="brand-mark" width="36" height="36" />
+          <span class="brand-wordmark">Turtlescript</span>
+        </p>
+      </header>
+
       <section class="panel" aria-labelledby="admin-login-title">
         <h1 id="admin-login-title">Community Gallery Admin</h1>
-        <form id="admin-login-form" class="token-form">
-          <label for="admin-password">Admin password</label>
-          <input id="admin-password" type="password" autocomplete="current-password" required />
+        <form id="admin-login-form" class="admin-login-form">
+          <div class="field">
+            <label for="admin-password">Admin password</label>
+            <input id="admin-password" type="password" autocomplete="current-password" required />
+          </div>
           <div class="button-row">
             <button type="submit">Load submissions</button>
             <button id="admin-refresh-button" type="button" class="secondary-button">Refresh</button>
@@ -27,16 +39,16 @@
       </section>
     </main>
 
-    <dialog id="admin-preview-modal" class="admin-preview-modal" aria-labelledby="admin-preview-title">
-      <form method="dialog" class="admin-preview-shell">
-        <header class="admin-preview-header">
+    <dialog id="admin-preview-modal" class="modal admin-preview-modal" aria-labelledby="admin-preview-title">
+      <form method="dialog" class="modal-body admin-preview-shell">
+        <header class="modal-header">
           <h2 id="admin-preview-title">Submission Preview</h2>
           <button type="submit" id="admin-preview-close" class="secondary-button" aria-label="Close preview">Close</button>
         </header>
         <p id="admin-preview-meta" class="panel-subtitle"></p>
         <p id="admin-preview-status" class="token-status" aria-live="polite"></p>
-        <div class="canvas-wrapper admin-preview-canvas-wrapper">
-          <canvas id="admin-preview-canvas" width="800" height="600" aria-label="Submission preview canvas"></canvas>
+        <div class="canvas-wrapper">
+          <canvas id="admin-preview-canvas" width="800" height="600" role="img" aria-label="Submission preview canvas"></canvas>
         </div>
       </form>
     </dialog>

@@ -1,8 +1,8 @@
-# Turtle Flow AI
+# Turtlescript
 
-A kid-friendly AI turtle playground that turns natural language prompts into safe turtle DSL code, renders the result on canvas, and explains how the code works.
+A kid-friendly turtle coding playground. Pick a ready-made drawing, or describe one in plain English and let AI write safe turtle code for it; the turtle draws it on the canvas and the app explains how the code works.
 
-Production site: https://turtleflow.ai
+Production site: https://turtlescript.fun
 
 ## Run locally
 
@@ -48,7 +48,29 @@ Telemetry covers:
 - Provider models are selected automatically using app defaults (no manual model picker).
 - Tokens are kept only in server memory for the current session and are never persisted.
 - In-memory session tokens expire after 6 hours by default (`SESSION_TOKEN_TTL_MS` to override).
-- If no token is provided, the app still works with built-in/sample drawing flows.
+- The studio has two modes, chosen automatically:
+  - **With AI** (a session key or a server `AI_API_KEY` is available): the "Draw with AI" prompt box, plus the ready-made drawings underneath.
+  - **Without AI** (no key): no prompt box. The picker shows only the ready-made drawings, and the AI Debug tab is hidden.
+- `POST /api/generate` returns `403` when no AI key is available.
+
+## Ready-made drawings
+
+The drawings in the "Pick a drawing" picker live in `public/examples.mjs`. They need no AI and load instantly. To add one, append an
+entry with an `id`, `title`, `prompt`, `description`, kid-friendly `explanation`, a few `suggestions` and the turtle `code`.
+`npm test` checks that every drawing parses, stays within the playground limits (max 500 steps, `forward` ≤ 500, `repeat` ≤ 50)
+and fits on the 800×600 canvas.
+
+## Design, SEO and sharing
+
+- `public/styles.css` starts with the design tokens (colours, radii, shadows, fonts). Use them rather than new one-off values.
+  Buttons are primary by default; `.secondary-button` and `.danger-button` are the only variants.
+- Headings and buttons use Fredoka (SIL Open Font License), self-hosted at `public/fonts/fredoka-latin.woff2`.
+- `public/index.html` carries the page title, description, canonical URL, Open Graph/Twitter tags and JSON-LD
+  structured data, all pointing at `https://turtlescript.fun/`. Update them together if the domain changes, along with
+  `public/robots.txt` and `public/sitemap.xml` (bump `<lastmod>` when the landing page changes).
+- The turtle mark is `public/favicon.svg`. `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`/`icon-512.png` (used by
+  `site.webmanifest`) and the 1200×630 social preview `og-image.png` were rendered from it and from the ready-made drawings.
+- `/admin` is served with `noindex, nofollow` (meta tag and `X-Robots-Tag` header).
 
 ## Community gallery and admin
 

@@ -1,3 +1,5 @@
+import { clearSurface, drawPlan } from './turtle-renderer.js';
+
 const loginForm = document.querySelector('#admin-login-form');
 const passwordInput = document.querySelector('#admin-password');
 const statusEl = document.querySelector('#admin-status');
@@ -14,142 +16,24 @@ const state = {
   entriesById: new Map()
 };
 
-function toCanvasX(x) {
-  return previewCanvas.width / 2 + x;
-}
-
-function toCanvasY(y) {
-  return previewCanvas.height / 2 - y;
-}
+const previewSurface = previewCtx
+  ? { ctx: previewCtx, width: previewCanvas.width, height: previewCanvas.height }
+  : null;
 
 function clearPreviewCanvas(background = '#ffffff') {
-  if (!previewCtx) {
+  if (!previewSurface) {
     return;
   }
-  previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-  previewCtx.fillStyle = background;
-  previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
-}
-
-function runPreviewCommand(command, turtle) {
-  if (!previewCtx || !command || !command.cmd) {
-    return;
-  }
-
-  switch (command.cmd) {
-    case 'penup':
-      turtle.penDown = false;
-      break;
-    case 'pendown':
-      turtle.penDown = true;
-      break;
-    case 'setheading':
-      turtle.heading = command.value;
-      break;
-    case 'left':
-      turtle.heading += command.value;
-      break;
-    case 'right':
-      turtle.heading -= command.value;
-      break;
-    case 'goto': {
-      const nextX = Number(command.x) || 0;
-      const nextY = Number(command.y) || 0;
-      if (turtle.penDown) {
-        previewCtx.beginPath();
-        previewCtx.strokeStyle = turtle.strokeColor;
-        previewCtx.lineWidth = turtle.penSize;
-        previewCtx.moveTo(toCanvasX(turtle.x), toCanvasY(turtle.y));
-        previewCtx.lineTo(toCanvasX(nextX), toCanvasY(nextY));
-        previewCtx.stroke();
-      }
-      turtle.x = nextX;
-      turtle.y = nextY;
-      break;
-    }
-    case 'forward':
-    case 'backward': {
-      const multiplier = command.cmd === 'forward' ? 1 : -1;
-      const radians = (Math.PI / 180) * turtle.heading;
-      const distance = Number(command.value) || 0;
-      const nextX = turtle.x + Math.cos(radians) * distance * multiplier;
-      const nextY = turtle.y + Math.sin(radians) * distance * multiplier;
-      if (turtle.penDown) {
-        previewCtx.beginPath();
-        previewCtx.strokeStyle = turtle.strokeColor;
-        previewCtx.lineWidth = turtle.penSize;
-        previewCtx.moveTo(toCanvasX(turtle.x), toCanvasY(turtle.y));
-        previewCtx.lineTo(toCanvasX(nextX), toCanvasY(nextY));
-        previewCtx.stroke();
-      }
-      turtle.x = nextX;
-      turtle.y = nextY;
-      break;
-    }
-    case 'color':
-      turtle.strokeColor = command.value;
-      turtle.fillColor = command.value;
-      break;
-    case 'pensize':
-      turtle.penSize = Math.max(1, Number(command.value) || 1);
-      break;
-    case 'circle':
-      previewCtx.beginPath();
-      previewCtx.strokeStyle = turtle.strokeColor;
-      previewCtx.lineWidth = turtle.penSize;
-      previewCtx.arc(toCanvasX(turtle.x), toCanvasY(turtle.y), Math.abs(Number(command.value) || 0), 0, Math.PI * 2);
-      previewCtx.stroke();
-      break;
-    case 'dot':
-      previewCtx.beginPath();
-      previewCtx.fillStyle = turtle.fillColor;
-      previewCtx.arc(toCanvasX(turtle.x), toCanvasY(turtle.y), Math.abs(Number(command.value) || 0) / 2, 0, Math.PI * 2);
-      previewCtx.fill();
-      break;
-    case 'beginfill':
-      turtle.fillMode = true;
-      previewCtx.beginPath();
-      previewCtx.moveTo(toCanvasX(turtle.x), toCanvasY(turtle.y));
-      break;
-    case 'endfill':
-      if (turtle.fillMode) {
-        previewCtx.closePath();
-        previewCtx.fillStyle = turtle.fillColor;
-        previewCtx.fill();
-      }
-      turtle.fillMode = false;
-      break;
-    case 'home':
-      turtle.x = 0;
-      turtle.y = 0;
-      turtle.heading = 0;
-      break;
-    case 'clear':
-      clearPreviewCanvas(turtle.background || '#ffffff');
-      break;
-    default:
-      break;
-  }
+  previewSurface.background = background;
+  clearSurface(previewSurface);
 }
 
 function renderPreview(program, executionPlan) {
-  clearPreviewCanvas(program?.settings?.background || '#ffffff');
-
-  const turtle = {
-    x: 0,
-    y: 0,
-    heading: 0,
-    penDown: true,
-    strokeColor: '#111111',
-    fillColor: '#111111',
-    penSize: 2,
-    fillMode: false,
-    background: program?.settings?.background || '#ffffff'
-  };
-
-  for (const command of executionPlan || []) {
-    runPreviewCommand(command, turtle);
+  if (!previewSurface) {
+    return;
   }
+  clearPreviewCanvas(program?.settings?.background || '#ffffff');
+  drawPlan(executionPlan, previewSurface);
 }
 
 async function showPreviewForEntry(entry) {
@@ -246,9 +130,9 @@ function renderEntries(items = []) {
         <pre>${escapeHtml(item.code || '')}</pre>
       </details>
       <div class="button-row">
-        <button type="button" data-action="play" data-id="${escapeHtml(item.id || '')}">Play</button>
+        <button type="button" data-action="play" data-id="${escapeHtml(item.id || '')}" class="secondary-button">Play</button>
         <button type="button" data-action="accept" data-id="${escapeHtml(item.id || '')}">Accept</button>
-        <button type="button" data-action="reject" data-id="${escapeHtml(item.id || '')}" class="secondary-button">Reject</button>
+        <button type="button" data-action="reject" data-id="${escapeHtml(item.id || '')}" class="danger-button">Reject</button>
       </div>
     `;
     entryList.append(card);

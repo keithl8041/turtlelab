@@ -955,7 +955,7 @@ async function buildProgramFromPrompt(prompt, ageMode = 'kids', sessionId = '', 
     warnings.push('I made a simpler version so the turtle could draw it.');
   }
   if (!aiUsed) {
-    warnings.push('No AI token found (or provider unavailable) — cleared the canvas instead.');
+    warnings.push('The AI provider was unavailable, so nothing was drawn.');
   }
 
   const validation = validateProgram(program);
@@ -992,10 +992,22 @@ async function buildProgramFromPrompt(prompt, ageMode = 'kids', sessionId = '', 
 function inferMimeType(filePath) {
   if (filePath.endsWith('.html')) return 'text/html; charset=utf-8';
   if (filePath.endsWith('.css')) return 'text/css; charset=utf-8';
-  if (filePath.endsWith('.js')) return 'application/javascript; charset=utf-8';
+  if (filePath.endsWith('.js') || filePath.endsWith('.mjs')) return 'application/javascript; charset=utf-8';
   if (filePath.endsWith('.json')) return 'application/json; charset=utf-8';
+  if (filePath.endsWith('.webmanifest')) return 'application/manifest+json; charset=utf-8';
+  if (filePath.endsWith('.xml')) return 'application/xml; charset=utf-8';
+  if (filePath.endsWith('.txt')) return 'text/plain; charset=utf-8';
   if (filePath.endsWith('.svg')) return 'image/svg+xml';
+  if (filePath.endsWith('.png')) return 'image/png';
+  if (filePath.endsWith('.ico')) return 'image/x-icon';
+  if (filePath.endsWith('.woff2')) return 'font/woff2';
   return 'application/octet-stream';
+}
+
+// Images and fonts rarely change, so let browsers keep them for a week; everything else revalidates.
+function inferCacheControl(filePath) {
+  if (/\.(png|ico|svg|woff2)$/.test(filePath)) return 'public, max-age=604800';
+  return 'no-cache';
 }
 
 function serveStaticFile(res, pathname) {
@@ -1021,12 +1033,16 @@ function serveStaticFile(res, pathname) {
       return;
     }
 
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': inferMimeType(filePath),
       'Content-Length': data.length,
       'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': 'no-cache'
-    });
+      'Cache-Control': inferCacheControl(filePath)
+    };
+    if (target === '/admin.html') {
+      headers['X-Robots-Tag'] = 'noindex, nofollow';
+    }
+    res.writeHead(200, headers);
     res.end(data);
   });
 }
@@ -1119,6 +1135,17 @@ function handleGenerate(req, res, sessionContext) {
         });
         jsonResponse(res, 400, {
           error: 'Please type what you want the turtle to draw.'
+        }, sessionContext.responseHeaders);
+        return;
+      }
+
+      if (!resolveAiConfig(sessionContext.sessionId)) {
+        trackEvent('generate_rejected', {
+          operationId: sessionContext.operationId,
+          reason: 'ai_not_configured'
+        });
+        jsonResponse(res, 403, {
+          error: 'AI is not set up for this session. Add an API key or pick a ready-made drawing.'
         }, sessionContext.responseHeaders);
         return;
       }
@@ -1550,7 +1577,7 @@ if (require.main === module) {
   });
   server.listen(PORT, HOST, () => {
     // eslint-disable-next-line no-console
-    console.log(`Turtle Flow AI server running at http://${HOST}:${PORT}`);
+    console.log(`Turtlescript server running at http://${HOST}:${PORT}`);
   });
 }
 
