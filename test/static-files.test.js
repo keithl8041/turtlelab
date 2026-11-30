@@ -47,6 +47,13 @@ test('static SEO files are served with the right headers and point at real files
 
   const sitemap = await (await get('/sitemap.xml')).text();
   assert.match(sitemap, new RegExp(`<loc>${SITE_URL}</loc>`));
+  // Every page in the sitemap is served at its clean URL and names itself as the canonical one.
+  for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const pathname = loc.slice(SITE_URL.length - 1);
+    const page = await get(pathname);
+    assert.equal(page.status, 200, pathname);
+    assert.match(await page.text(), new RegExp(`<link rel="canonical" href="${loc}" />`), pathname);
+  }
 
   const manifest = await (await get('/site.webmanifest')).json();
   for (const icon of manifest.icons) {

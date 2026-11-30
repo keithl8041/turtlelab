@@ -71,6 +71,12 @@ and fits on the 800×600 canvas.
 - The turtle mark is `public/favicon.svg`. `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`/`icon-512.png` (used by
   `site.webmanifest`) and the 1200×630 social preview `og-image.png` were rendered from it and from the ready-made drawings.
 - `/admin` is served with `noindex, nofollow` (meta tag and `X-Robots-Tag` header).
+- `/teachers` (lesson plan and printable challenge cards) and `/privacy` are plain pages styled by the "Content pages"
+  section of `styles.css`, and listed in the sitemap. The challenge-card code must stay valid Turtlescript. Keep the privacy
+  page in step with what the app actually collects (telemetry events, the session cookie, gallery submissions).
+- **Share** puts the drawing's code, deflated and base64url-encoded, after `#share=` in the link. Browsers don't send the
+  part after `#` to the server, so shared drawings are never stored. Opening such a link loads and runs the code.
+- `promo/` holds a 28-second demo clip (MP4) and a shorter GIF for posts. It isn't served by the site.
 
 ## Caching and Cloudflare
 
@@ -83,6 +89,9 @@ and fits on the 800×600 canvas.
   Purge permission) and `CLOUDFLARE_ZONE_ID` repository secrets are set, and warns when they are not.
 - Cloudflare does not cache HTML or `.mjs` files by default. A Cache Rule for `turtlescript.fun` that excludes `/api/` and
   `/admin` marks everything else as eligible for cache, with Edge TTL set to "use cache-control header if present".
+- The AI drawing rate limit (20 requests a minute) is per visitor. It reads Cloudflare's `CF-Connecting-IP`, then the last
+  `X-Forwarded-For` entry added by Azure's front end. Restrict the Azure app to Cloudflare's IP ranges so nobody can reach the
+  origin directly and fake `CF-Connecting-IP`.
 
 ## Community gallery and admin
 

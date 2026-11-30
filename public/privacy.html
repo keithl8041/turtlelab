@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy — Turtlescript</title>
+    <meta
+      name="description"
+      content="What Turtlescript keeps, what it never collects, and how to ask for anything to be deleted. No accounts, no adverts, no tracking cookies."
+    />
+    <link rel="canonical" href="https://turtlescript.fun/privacy" />
+    <meta name="theme-color" content="#ec4899" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Turtlescript" />
+    <meta property="og:url" content="https://turtlescript.fun/privacy" />
+    <meta property="og:title" content="Turtlescript privacy" />
+    <meta property="og:description" content="No accounts, no adverts, no tracking cookies. Here is exactly what Turtlescript keeps." />
+    <meta property="og:image" content="https://turtlescript.fun/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="doc-header">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" class="brand-mark" width="36" height="36" />
+        <span class="brand-wordmark">Turtlescript</span>
+      </a>
+      <nav class="doc-nav" aria-label="Site">
+        <a href="/">Start drawing</a>
+        <a href="/teachers">For teachers</a>
+      </nav>
+    </header>
+
+    <main id="content" class="doc-page" tabindex="-1">
+      <h1>Privacy</h1>
+      <p class="doc-lead">
+        Turtlescript is a small, free project. There are no accounts, no adverts and no tracking cookies, and we never
+        sell or share anything about you. This page says exactly what the site keeps and why.
+      </p>
+      <p class="doc-meta">Last updated 30 November 2026</p>
+
+      <div class="callout callout-info">
+        <strong>The short version for grown-ups:</strong> children can use everything on Turtlescript without telling us
+        who they are. The only personal details we ever ask for are a first name and a grown-up's email address. We only
+        ask for those if someone chooses to send a drawing to the community gallery.
+      </div>
+
+      <section class="doc-section" aria-labelledby="device-title">
+        <h2 id="device-title">Drawings stay on your device</h2>
+        <p>
+          The code you write and the drawings you save are kept in your own web browser, in its local storage. They are
+          not sent to us. Clearing your browser's site data removes them.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="cookie-title">
+        <h2 id="cookie-title">One cookie, and it doesn't track you</h2>
+        <p>
+          The site sets one cookie, <code>turtleflow.sid</code>. It holds a random code that lasts for 24 hours. It lets the
+          server remember an AI key you have entered, for this visit only. It isn't used for advertising, and it isn't used
+          to follow you around the web, which is why there is no cookie banner.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="usage-title">
+        <h2 id="usage-title">How we see whether things work</h2>
+        <p>
+          To spot errors and see which features get used, the site records events like "the page loaded", "a ready-made
+          drawing was opened" or "the AI request failed", along with error messages and timings. Each event comes with a
+          random ID instead of anything that identifies you. Events never include what you type into a prompt or the code
+          you write.
+        </p>
+        <p>
+          These events are kept for 90 days in Microsoft Azure Application Insights, in Microsoft's West Europe region.
+          Azure uses your internet (IP) address to work out a rough location, such as the country, and does not store the
+          address itself. Like every website, our hosting (Microsoft Azure) and network provider (Cloudflare) also handle
+          your IP address in order to deliver the pages to you.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="ai-title">
+        <h2 id="ai-title">Drawing with AI is optional</h2>
+        <p>
+          The ready-made drawings work without AI. If you use <strong>Draw with AI</strong>, what you type is sent to the
+          AI service you choose (OpenAI, Anthropic or Google Gemini), using the key you provide. That company's own privacy
+          terms apply to what it receives. Please don't type names, addresses or other personal details into a prompt.
+        </p>
+        <p>
+          The key you enter is kept in the server's memory only, for up to 6 hours, and is linked to the cookie above. It is
+          never saved to disk, logged or shown back to anyone. Pressing <strong>Log out</strong>, or the server restarting, removes it.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">Sending a drawing to the gallery</h2>
+        <p>
+          This only happens if you choose to press <strong>Submit Current Drawing</strong> on the Community tab. We then keep:
+        </p>
+        <ul>
+          <li>the first name or nickname you give;</li>
+          <li>a grown-up's email address;</li>
+          <li>the drawing itself: its code, the prompt, and its title and description.</li>
+        </ul>
+        <p>
+          A person checks every drawing before it appears. If it is accepted, the drawing and the first name or nickname
+          are shown publicly in the gallery. The email address is never shown. We use it only to get in touch about that
+          drawing, and never for newsletters or marketing. Submissions are stored in Microsoft Azure.
+        </p>
+        <p>
+          <strong>Under 13?</strong> Ask a parent, carer or teacher before you send a drawing, and use their email address.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="share-title">
+        <h2 id="share-title">Share links</h2>
+        <p>
+          A share link carries the drawing's code inside the link itself, after the <code>#</code>. Your browser doesn't
+          send that part to our server, so we don't keep shared drawings. Anyone you give the link to can see the drawing.
+        </p>
+      </section>
+
+      <section class="doc-section" aria-labelledby="rights-title">
+        <h2 id="rights-title">Asking us to see or delete something</h2>
+        <p>
+          Email <a href="mailto:hello@turtlescript.fun">hello@turtlescript.fun</a> to ask what we hold about you, or to
+          have a gallery drawing or email address corrected or deleted. We will reply within a month. If you're in the UK and
+          unhappy with our answer, you can complain to the
+          <a href="https://ico.org.uk/make-a-complaint/" rel="noreferrer">Information Commissioner's Office</a>.
+        </p>
+        <p>If this page changes, the date at the top will change too.</p>
+      </section>
+    </main>
+
+    <footer class="credit-footer">
+      <span>
+        made with ❤️ by Felix, Jasper &amp; Keith -
+        <a href="/teachers">For teachers</a>
+        |
+        <a href="/privacy" aria-current="page">Privacy</a>
+        |
+        <a href="https://github.com/keithl8041/turtlelab" target="_blank" rel="noreferrer">GitHub</a>
+      </span>
+    </footer>
+  </body>
+</html>

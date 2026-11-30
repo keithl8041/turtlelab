@@ -293,6 +293,7 @@
             <button id="restore-button" type="button" class="secondary-button">Restore Original</button>
             <!-- <button id="copy-button" type="button">Copy Code</button> -->
             <button id="save-project-button" type="button" class="secondary-button">Save Drawing</button>
+            <button id="share-button" type="button" class="secondary-button">Share</button>
           </div>
           <p id="code-error" class="error" aria-live="polite"></p>
         </section>
@@ -346,13 +347,17 @@
             <p class="panel-subtitle">Submit your drawing for admin review and browse approved community artwork.</p>
             <form id="community-submit-form" class="community-submit-form">
               <div class="field">
-                <label for="community-name">Your name</label>
-                <input id="community-name" type="text" maxlength="120" autocomplete="name" required />
+                <label for="community-name">First name or nickname</label>
+                <input id="community-name" type="text" maxlength="40" autocomplete="nickname" aria-describedby="community-name-help" required />
+                <p id="community-name-help" class="field-help">Shown next to your drawing in the gallery, so leave out your surname.</p>
               </div>
               <div class="field">
-                <label for="community-email">Your email</label>
+                <label for="community-email">A grown-up's email</label>
                 <input id="community-email" type="email" maxlength="200" autocomplete="email" aria-describedby="community-email-help" required />
-                <p id="community-email-help" class="field-help">Only used to tell you about your submission. No newsletters.</p>
+                <p id="community-email-help" class="field-help">
+                  Under 13? Ask a parent, carer or teacher first and use their email. It is never shown, only used to
+                  get in touch about this drawing. <a href="/privacy#gallery-title">Privacy</a>
+                </p>
               </div>
               <div class="button-row">
                 <button id="community-submit-button" type="submit">Submit Current Drawing</button>
@@ -530,7 +535,9 @@
     <footer class="credit-footer">
       <span>
         made with ❤️ by Felix, Jasper &amp; Keith -
-        <a href="https://turtlescript.fun" target="_blank" rel="noreferrer">turtlescript.fun</a>
+        <a href="/teachers">For teachers</a>
+        |
+        <a href="/privacy">Privacy</a>
         |
         <a href="https://github.com/keithl8041/turtlelab" target="_blank" rel="noreferrer">GitHub</a>
       </span>

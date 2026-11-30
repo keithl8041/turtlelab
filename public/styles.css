@@ -1737,6 +1737,254 @@ ul.callout {
   text-decoration: underline;
 }
 
+/* ── Content pages (teachers, privacy) ─────────────────────────────── */
+.doc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 0;
+}
+
+.doc-header .brand {
+  text-decoration: none;
+}
+
+.doc-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  font-weight: 600;
+}
+
+.doc-nav a {
+  text-decoration: none;
+}
+
+.doc-nav a:hover {
+  text-decoration: underline;
+}
+
+.doc-page {
+  max-width: 60rem;
+  margin: 1rem auto 0;
+  padding: 2rem clamp(1rem, 4vw, 2.75rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.doc-page h1 {
+  font-size: clamp(2rem, 5vw, 2.6rem);
+}
+
+.doc-lead {
+  max-width: 44rem;
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+.doc-meta {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  color: var(--text-subtle);
+}
+
+.doc-actions {
+  margin-bottom: 0.5rem;
+}
+
+.doc-section {
+  margin-top: 2.25rem;
+}
+
+.doc-section h2 {
+  margin-bottom: 0.6rem;
+}
+
+.doc-section p,
+.doc-section li,
+.doc-section dd {
+  max-width: 44rem;
+}
+
+.doc-page code {
+  padding: 0.05em 0.3em;
+  border-radius: 0.3rem;
+  background: var(--surface-sunken);
+  font-size: 0.92em;
+}
+
+.doc-points {
+  display: grid;
+  gap: 0.55rem;
+  padding-left: 1.25rem;
+}
+
+.doc-defs dt {
+  margin-top: 0.9rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.doc-defs dd {
+  margin: 0.2rem 0 0;
+}
+
+.lesson-steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-steps li {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+
+.lesson-time {
+  flex-shrink: 0;
+  min-width: 4.25rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: center;
+}
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.1rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  break-inside: avoid;
+}
+
+.challenge-card h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+}
+
+.challenge-card p {
+  margin: 0.6rem 0 0;
+}
+
+.challenge-number {
+  order: -1;
+  margin: 0 0 0.2rem !important;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand-pink-strong);
+}
+
+.challenge-card pre {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  overflow-x: auto;
+}
+
+.challenge-card pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.challenge-hint {
+  margin-top: auto !important;
+  padding-top: 0.6rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.doc-answers {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+}
+
+.doc-answers summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doc-answers ol {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+
+  .skip-link,
+  .doc-nav,
+  .doc-actions,
+  .doc-print-hide,
+  .credit-footer {
+    display: none !important;
+  }
+
+  .doc-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .challenge-section {
+    break-before: page;
+  }
+
+  .challenge-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* "Print the challenge cards" on the teachers page prints only the cards. */
+  .print-cards-only .doc-header,
+  .print-cards-only .doc-page > :not(.challenge-section),
+  .print-cards-only .challenge-section > h2 {
+    display: none !important;
+  }
+
+  .print-cards-only .challenge-section {
+    break-before: auto;
+  }
+}
+
 /* ── Admin ─────────────────────────────────────────────────────────── */
 .admin-page {
   display: grid;

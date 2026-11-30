@@ -87,6 +87,7 @@ const runButton = document.querySelector('#run-button');
 const restoreButton = document.querySelector('#restore-button');
 const copyButton = document.querySelector('#copy-button');
 const saveProjectButton = document.querySelector('#save-project-button');
+const shareButton = document.querySelector('#share-button');
 const codeError = document.querySelector('#code-error');
 const helpButton = document.querySelector('#help-button');
 const helpModal = document.querySelector('#help-modal');
@@ -779,6 +780,120 @@ function loadExample(example, { source = 'picker' } = {}) {
   });
   runEditedCode({ updateExplanation: false });
   emitClientTelemetry('example_loaded', { exampleId: example.id, mode: document.body.dataset.mode, source });
+}
+
+// Share links carry the drawing in the part of the URL after the #, which browsers never send to the
+// server, so shared drawings aren't stored anywhere. The code is deflated when the browser can, to keep
+// links short: "z" marks deflated data and "p" plain JSON.
+const SHARE_HASH_PREFIX = '#share=';
+const MAX_SHARED_CODE_LENGTH = 20_000;
+
+function bytesToBase64Url(bytes) {
+  let binary = '';
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToBytes(text) {
+  const base64 = text.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+async function pipeBytes(bytes, transformStream) {
+  const response = new Response(new Blob([bytes]).stream().pipeThrough(transformStream));
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function buildShareUrl(drawing) {
+  const json = new TextEncoder().encode(JSON.stringify(drawing));
+  const packed = typeof CompressionStream === 'function'
+    ? `z${bytesToBase64Url(await pipeBytes(json, new CompressionStream('deflate-raw')))}`
+    : `p${bytesToBase64Url(json)}`;
+  return `${window.location.origin}/${SHARE_HASH_PREFIX}${packed}`;
+}
+
+async function readSharedDrawing(hash) {
+  if (!hash.startsWith(SHARE_HASH_PREFIX)) {
+    return null;
+  }
+
+  const packed = hash.slice(SHARE_HASH_PREFIX.length);
+  const bytes = base64UrlToBytes(packed.slice(1));
+  const json = packed[0] === 'z' ? await pipeBytes(bytes, new DecompressionStream('deflate-raw')) : bytes;
+  const drawing = JSON.parse(new TextDecoder().decode(json));
+  if (typeof drawing?.code !== 'string' || drawing.code.length > MAX_SHARED_CODE_LENGTH) {
+    throw new Error('The share link has no drawing in it.');
+  }
+  return { code: drawing.code, title: typeof drawing.title === 'string' ? drawing.title.slice(0, 80) : '' };
+}
+
+async function openSharedDrawingFromUrl() {
+  let drawing;
+  try {
+    drawing = await readSharedDrawing(window.location.hash);
+  } catch {
+    showToast('That share link looks broken. Ask for a fresh one.', { type: 'error', duration: 6000 });
+    return;
+  }
+  if (!drawing) {
+    return;
+  }
+
+  // Take the drawing out of the address bar, so a refresh keeps any changes made to it.
+  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+  closePromptModal();
+  enterStudio();
+  switchToTab('explain');
+  animateToggle.checked = true;
+  applyLoadedDrawing({
+    code: drawing.code,
+    title: drawing.title || 'A shared drawing',
+    note: 'Opened from a share link.',
+    hint: 'Change the code, then press Run again to make it your own.'
+  });
+  runEditedCode();
+  emitClientTelemetry('shared_drawing_opened', {}, { codeLength: drawing.code.length });
+}
+
+async function shareDrawing() {
+  const code = codeEditor.value;
+  if (!code.trim()) {
+    showToast('Draw something first, then share it.', { type: 'error' });
+    return;
+  }
+  if (!parseDisplayCode(code).valid) {
+    showToast('Fix the mistake in the code first, then share it.', { type: 'error' });
+    return;
+  }
+
+  const title = (explainTitleEl.textContent || promptInput.value).trim().slice(0, 80);
+  const url = await buildShareUrl({ code, title });
+  let method = 'clipboard';
+
+  // Phones and tablets get their own share sheet; elsewhere a copied link is easiest to paste.
+  if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share({ title: title || 'My Turtlescript drawing', text: 'Look what I drew with code!', url });
+      emitClientTelemetry('drawing_shared', { method: 'share-sheet' }, { codeLength: code.length });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        return;
+      }
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('Link copied! Paste it anywhere to share your drawing.');
+  } catch {
+    method = 'prompt';
+    window.prompt('Copy this link to share your drawing:', url);
+  }
+  emitClientTelemetry('drawing_shared', { method }, { codeLength: code.length });
 }
 
 function renderExampleThumbnail(thumbnailCanvas, code) {
@@ -2021,6 +2136,14 @@ saveProjectButton.addEventListener('click', () => {
     showToast('Could not save drawing. Please try again.', { type: 'error' });
   }
 });
+shareButton.addEventListener('click', () => {
+  shareDrawing().catch(() => {
+    showToast('Could not make a share link. Please try again.', { type: 'error' });
+  });
+});
+window.addEventListener('hashchange', () => {
+  openSharedDrawingFromUrl();
+});
 replayButton.addEventListener('click', () => {
   if (state.currentProgram) {
     renderProgram(state.currentProgram, state.currentPlan, animateToggle.checked);
@@ -2087,3 +2210,4 @@ refreshCommunityGallery().catch(() => {
 });
 syncHighlight();
 clearCanvas();
+openSharedDrawingFromUrl();

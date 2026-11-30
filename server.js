@@ -269,6 +269,23 @@ function readJson(req) {
   });
 }
 
+// Behind Cloudflare every request arrives from a Cloudflare server, which passes the visitor's address
+// in CF-Connecting-IP. Without it, Azure's front end appends the address it saw to X-Forwarded-For
+// (earlier entries can be made up by the client). The socket address is the fallback for local runs.
+function getClientIp(req) {
+  const cloudflareIp = String(req.headers['cf-connecting-ip'] || '').trim();
+  if (cloudflareIp) return cloudflareIp;
+
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
+  if (forwarded) {
+    const bracketed = forwarded.match(/^\[([^\]]+)\](?::\d+)?$/);
+    if (bracketed) return bracketed[1];
+    return /^[\d.]+:\d+$/.test(forwarded) ? forwarded.replace(/:\d+$/, '') : forwarded;
+  }
+
+  return req.socket.remoteAddress || 'unknown';
+}
+
 function isRateLimited(ipAddress) {
   const now = Date.now();
   const windowMs = 60_000;
@@ -1027,10 +1044,15 @@ function matchesEtag(ifNoneMatch, etag) {
   });
 }
 
+const PAGE_PATHS = {
+  '/': '/index.html',
+  '/admin': '/admin.html',
+  '/privacy': '/privacy.html',
+  '/teachers': '/teachers.html'
+};
+
 function serveStaticFile(req, res, pathname) {
-  const target = pathname === '/'
-    ? '/index.html'
-    : (pathname === '/admin' ? '/admin.html' : pathname);
+  const target = PAGE_PATHS[pathname] || pathname;
   const safeTarget = path.normalize(target).replace(/^([.][.][/\\])+/, '');
   const filePath = path.join(PUBLIC_DIR, safeTarget);
 
@@ -1525,7 +1547,7 @@ const server = http.createServer((req, res) => {
   res.setHeader('X-Correlation-Id', operationId);
 
   if (req.method === 'POST' && url.pathname === '/api/generate') {
-    const ipAddress = req.socket.remoteAddress || 'unknown';
+    const ipAddress = getClientIp(req);
       if (isRateLimited(ipAddress)) {
         jsonResponse(res, 429, {
           error: 'Too many drawing requests right now. Please try again in a moment.'
