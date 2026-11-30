@@ -1457,6 +1457,36 @@ ul.callout {
   display: flex;
 }
 
+.token-howto {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.token-explainer,
+.token-privacy {
+  margin: 0;
+  font-size: 0.925rem;
+}
+
+.token-explainer strong,
+.token-privacy strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.token-privacy ul {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+[data-key-lifetime] {
+  white-space: nowrap;
+}
+
 /* Help modal */
 .help-modal {
   width: min(760px, calc(100vw - 2rem));

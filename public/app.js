@@ -54,7 +54,8 @@ const tokenStep2 = document.querySelector('#token-step-2');
 const tokenNextButton = document.querySelector('#token-next-button');
 const tokenBackButton = document.querySelector('#token-back-button');
 const tokenProvider = document.querySelector('#token-provider');
-const tokenProviderSummary = document.querySelector('#token-provider-summary');
+const tokenProviderNames = document.querySelectorAll('[data-provider-name]');
+const keyLifetimeLabels = document.querySelectorAll('[data-key-lifetime]');
 const tokenInput = document.querySelector('#token-input');
 const tokenModelField = document.querySelector('#token-model-field');
 const tokenModel = document.querySelector('#token-model');
@@ -151,6 +152,7 @@ const state = {
   aiAvailable: false,
   hasSeenSessionToken: false,
   lastSessionTokenProvider: null,
+  sessionTokenTtlMs: 6 * 60 * 60 * 1000,
   serverFallbackAvailable: false,
   communityGalleryItems: [],
   communityGalleryPage: 0
@@ -1120,6 +1122,26 @@ function providerDisplayName(provider) {
   return names[provider] || 'your provider';
 }
 
+// "6 hours", "1 hour" or "90 minutes": how long the server keeps a session API key.
+function formatKeyLifetime(ms) {
+  const minutes = Math.max(1, Math.round(ms / 60000));
+  if (minutes % 60 === 0) {
+    const hours = minutes / 60;
+    return `${hours} hour${hours === 1 ? '' : 's'}`;
+  }
+  return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+}
+
+function setKeyLifetime(ms) {
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return;
+  }
+  state.sessionTokenTtlMs = ms;
+  keyLifetimeLabels.forEach((label) => {
+    label.textContent = formatKeyLifetime(ms);
+  });
+}
+
 function setProviderHelpLink(provider) {
   const tokenUrl = selectedProviderTokenUrl(provider);
   if (tokenUrl) {
@@ -1179,6 +1201,7 @@ function setTokenStatusUi(status) {
   logoutButton.disabled = !Boolean(status.hasToken);
   setAiConnectionBadge(status);
   setProviderHelpLink(status.provider || tokenProvider.value || 'openai');
+  setKeyLifetime(Number(status.tokenTtlMs));
   state.serverFallbackAvailable = Boolean(status.serverFallbackAvailable);
 
   if (status.hasToken) {
@@ -1211,7 +1234,7 @@ async function ensureAiAccessForInteraction() {
   const tokenUrl = selectedProviderTokenUrl(provider);
 
   if (hadSessionTokenBefore) {
-    const message = 'Your session API key expired after 6 hours. Add your API key again to keep drawing with AI, or pick a ready-made drawing.';
+    const message = `Your session API key expired after ${formatKeyLifetime(state.sessionTokenTtlMs)}. Add your API key again to keep drawing with AI, or pick a ready-made drawing.`;
     setSessionNotice(message, tokenUrl);
     return { ok: false, message };
   }
@@ -1232,7 +1255,9 @@ function syncProviderSpecificFields(provider = tokenProvider.value) {
   tokenBaseUrlField.hidden = !customProvider;
   tokenModel.disabled = !customProvider;
   tokenBaseUrl.disabled = !customProvider;
-  tokenProviderSummary.textContent = providerDisplayName(provider);
+  tokenProviderNames.forEach((name) => {
+    name.textContent = providerDisplayName(provider);
+  });
 
   if (!customProvider) {
     tokenModel.value = '';

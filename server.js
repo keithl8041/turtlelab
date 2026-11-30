@@ -1060,7 +1060,8 @@ function handleTokenStatus(res, sessionContext) {
     provider: tokenEntry?.provider || null,
     baseUrl: tokenEntry?.baseUrl || null,
     model: tokenEntry?.model || null,
-    serverFallbackAvailable: Boolean(AI_API_KEY)
+    serverFallbackAvailable: Boolean(AI_API_KEY),
+    tokenTtlMs: SESSION_TOKEN_TTL_MS
   }, sessionContext.responseHeaders);
 }
 
