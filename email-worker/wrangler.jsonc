@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "turtlescript-email",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+
+  // Every received message, kept for six months (see src/inbox.js).
+  "kv_namespaces": [{ "binding": "INBOX", "id": "10a8120c8c90417297a14abae151645d" }],
+
+  // Sends the owner the check-in's digest. Cloudflare only delivers to verified Email Routing
+  // destination addresses; the Worker sends to FORWARD_TO.
+  "send_email": [{ "name": "SEND_EMAIL" }],
+
+  // Secrets (not in this file), set once with `npx wrangler secret put <NAME>`:
+  //   INBOX_TOKEN  bearer token for the inbox API, used by the scheduled check-in (TS_INBOX_TOKEN there)
+  //   FORWARD_TO   the owner's inbox: gets a backup copy of every message and the digests. Must be a
+  //                verified destination address in Email Routing.
+
+  "observability": { "enabled": true }
+}

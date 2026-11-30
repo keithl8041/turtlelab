@@ -60,3 +60,6 @@ coverage/
 dist/
 
 community-gallery-cache.json
+
+# Claude Code worktrees (local only)
+.claude/worktrees/
