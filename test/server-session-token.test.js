@@ -43,6 +43,9 @@ test('session token API stores token in memory and never returns token value', a
 
   const statusPayload = await statusResponse.json();
   assert.equal(statusPayload.hasToken, false);
+  // The setup screen tells people how long their key is kept, so the server must report it.
+  assert.equal(typeof statusPayload.tokenTtlMs, 'number');
+  assert.ok(statusPayload.tokenTtlMs > 0);
 
   const setTokenResponse = await fetch(`${baseUrl}/api/session/token`, {
     method: 'POST',

@@ -121,8 +121,9 @@
             <div class="intro-choice">
               <h3><span class="choice-icon" aria-hidden="true">✨</span> Draw with AI</h3>
               <p class="panel-subtitle">
-                Describe anything and the AI writes the turtle code. Bring your own API key from OpenAI, Anthropic or
-                Gemini. It is kept only in server memory for this session.
+                Describe anything and the AI writes the turtle code. Bring your own API key from OpenAI (ChatGPT),
+                Anthropic (Claude) or Google Gemini. We never store your key: it is held only in server memory and
+                deleted after <span data-key-lifetime>6 hours</span>.
               </p>
               <button id="open-token-modal-button" type="button">Set Up AI</button>
             </div>
@@ -170,13 +171,19 @@
           <div class="field">
             <label for="token-provider">Provider</label>
             <select id="token-provider">
-              <option value="openai">OpenAI</option>
+              <option value="openai">OpenAI (ChatGPT)</option>
               <option value="anthropic">Anthropic (Claude)</option>
               <option value="gemini">Gemini (Google)</option>
               <option value="custom">Custom compatible API</option>
             </select>
           </div>
-          <p class="field-help">Pick the provider you want Turtlescript to use for this session.</p>
+          <p class="field-help">Pick the AI company you have an account with, or would like to sign up to.</p>
+          <div class="callout callout-info token-explainer">
+            <strong>What is an API key?</strong>
+            It is a private code, a bit like a password, that lets Turtlescript ask your AI account to write turtle code.
+            It is separate from a ChatGPT, Claude or Gemini chat subscription, and some providers ask you to add a little
+            credit before it works.
+          </div>
           <div class="button-row">
             <button id="token-next-button" type="button">Continue</button>
           </div>
@@ -184,15 +191,20 @@
 
         <section id="token-step-2" class="token-step" aria-labelledby="token-step-2-heading" hidden>
           <h3 id="token-step-2-heading" class="sr-only">Step 2</h3>
+          <ol class="token-howto">
+            <li>Open the API key page for <span data-provider-name>OpenAI</span> and sign in.</li>
+            <li>Create a new key. Naming it "Turtlescript" makes it easy to find and delete later.</li>
+            <li>Copy the key and paste it below.</li>
+          </ol>
           <div class="token-cta-row">
             <a id="get-token-link" class="button-link" href="https://platform.openai.com/settings/organization/api-keys" target="_blank" rel="noreferrer">
-              Get an API key for <span id="token-provider-summary">OpenAI</span>
+              Get an API key from <span data-provider-name>OpenAI</span>
+              <span class="sr-only">(opens in a new tab)</span>
             </a>
           </div>
-          <p class="field-help">Then paste it below.</p>
           <div class="field">
             <label for="token-input">API key</label>
-            <input id="token-input" type="password" autocomplete="off" placeholder="Paste API key" />
+            <input id="token-input" type="password" autocomplete="off" placeholder="Paste API key" aria-describedby="token-privacy" />
           </div>
           <div id="token-model-field" class="field" hidden>
             <label for="token-model">Model</label>
@@ -201,6 +213,18 @@
           <div id="token-base-url-field" class="field" hidden>
             <label for="token-base-url">Base URL</label>
             <input id="token-base-url" type="url" autocomplete="off" placeholder="https://your-compatible-api.example/v1" />
+          </div>
+          <div id="token-privacy" class="callout callout-success token-privacy">
+            <strong>Your key stays private</strong>
+            <ul>
+              <li>We never save it to a database, a file or your browser, and we never show it again.</li>
+              <li>
+                It is held only in the server's memory and deleted automatically after
+                <span data-key-lifetime>6 hours</span>, or straight away when you log out.
+              </li>
+              <li>It is only used to send your drawing requests to <span data-provider-name>OpenAI</span>.</li>
+              <li>You can delete the key on your provider's website at any time to switch it off for good.</li>
+            </ul>
           </div>
           <div class="button-row">
             <button id="token-back-button" type="button" class="secondary-button">Back</button>

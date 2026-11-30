@@ -47,7 +47,7 @@ Telemetry covers:
 - You can bring your own compatible API token from the splash screen.
 - Provider models are selected automatically using app defaults (no manual model picker).
 - Tokens are kept only in server memory for the current session and are never persisted.
-- In-memory session tokens expire after 6 hours by default (`SESSION_TOKEN_TTL_MS` to override).
+- In-memory session tokens expire after 6 hours by default (`SESSION_TOKEN_TTL_MS` to override). `/api/session/token-status` reports this as `tokenTtlMs`, and the AI setup screen shows it so its privacy note stays accurate.
 - The studio has two modes, chosen automatically:
   - **With AI** (a session key or a server `AI_API_KEY` is available): the "Draw with AI" prompt box, plus the ready-made drawings underneath.
   - **Without AI** (no key): no prompt box. The picker shows only the ready-made drawings, and the AI Debug tab is hidden.
