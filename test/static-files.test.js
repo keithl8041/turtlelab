@@ -73,3 +73,39 @@ test('static SEO files are served with the right headers and point at real files
   assert.equal(app.url, SITE_URL);
   assert.equal(app.isAccessibleForFree, true);
 });
+
+test('static files can be cached at the edge and revalidated, API responses cannot', async (t) => {
+  await new Promise((resolve, reject) => {
+    server.listen(0, '127.0.0.1', (error) => (error ? reject(error) : resolve()));
+  });
+  t.after(() => {
+    server.close();
+  });
+
+  const { port } = server.address();
+  const get = (pathname, headers) => fetch(`http://127.0.0.1:${port}${pathname}`, { headers });
+
+  for (const pathname of ['/', '/app.js', '/examples.mjs', '/styles.css']) {
+    const response = await get(pathname);
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=0, s-maxage=60', pathname);
+    const etag = response.headers.get('etag');
+    assert.match(etag, /^"[\w-]+"$/, pathname);
+
+    const revalidated = await get(pathname, { 'If-None-Match': etag });
+    assert.equal(revalidated.status, 304, pathname);
+    assert.equal(await revalidated.text(), '', pathname);
+
+    // Cloudflare turns the ETag into a weak one when it compresses the response.
+    const weak = await get(pathname, { 'If-None-Match': `W/${etag}` });
+    assert.equal(weak.status, 304, `${pathname} with a weak ETag`);
+
+    const stale = await get(pathname, { 'If-None-Match': '"something-else"' });
+    assert.equal(stale.status, 200, `${pathname} with an old ETag`);
+  }
+
+  assert.equal((await get('/og-image.png')).headers.get('cache-control'), 'public, max-age=604800');
+  assert.equal((await get('/admin')).headers.get('cache-control'), 'private, no-cache');
+  assert.equal((await get('/admin.js')).headers.get('cache-control'), 'private, no-cache');
+  assert.equal((await get('/api/session/token-status')).headers.get('cache-control'), 'no-store');
+  assert.equal((await get('/api/nope')).headers.get('cache-control'), 'no-store');
+});

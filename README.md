@@ -72,6 +72,18 @@ and fits on the 800×600 canvas.
   `site.webmanifest`) and the 1200×630 social preview `og-image.png` were rendered from it and from the ready-made drawings.
 - `/admin` is served with `noindex, nofollow` (meta tag and `X-Robots-Tag` header).
 
+## Caching and Cloudflare
+
+- Static files carry an `ETag`, so repeat visits get a `304 Not Modified`. Images and fonts are cached by browsers for a week.
+  Public pages, scripts and styles (`public, max-age=0, s-maxage=60`) are revalidated by browsers on every load but can be
+  served from Cloudflare's edge for up to a minute. The admin portal is `private, no-cache` and API responses are always
+  `no-store`, so neither is kept by Cloudflare.
+- The scripts are plain ES modules without hashed file names. A new release therefore has to clear Cloudflare, or visitors
+  could get a mix of old and new files for up to a minute. The deploy workflow purges the zone when the `CLOUDFLARE_API_TOKEN` (Zone → Cache
+  Purge permission) and `CLOUDFLARE_ZONE_ID` repository secrets are set, and warns when they are not.
+- Cloudflare does not cache HTML or `.mjs` files by default. A Cache Rule for `turtlescript.fun` that excludes `/api/` and
+  `/admin` marks everything else as eligible for cache, with Edge TTL set to "use cache-control header if present".
+
 ## Community gallery and admin
 
 - Users can submit their current drawing (code, prompt, and AI metadata) from the **Community** tab.

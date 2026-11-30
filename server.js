@@ -1004,13 +1004,30 @@ function inferMimeType(filePath) {
   return 'application/octet-stream';
 }
 
-// Images and fonts rarely change, so let browsers keep them for a week; everything else revalidates.
+// Images and fonts rarely change, so let browsers keep them for a week. Public pages, scripts and
+// styles make browsers revalidate on every load, while s-maxage lets Cloudflare serve them from its
+// edge for a minute; the deploy workflow purges Cloudflare so a release shows up straight away.
+// The admin portal stays out of shared caches altogether.
 function inferCacheControl(filePath) {
   if (/\.(png|ico|svg|woff2)$/.test(filePath)) return 'public, max-age=604800';
-  return 'no-cache';
+  if (/^admin\.(html|js)$/.test(path.basename(filePath))) return 'private, no-cache';
+  return 'public, max-age=0, s-maxage=60';
 }
 
-function serveStaticFile(res, pathname) {
+function buildEtag(data) {
+  return `"${crypto.createHash('sha1').update(data).digest('base64url')}"`;
+}
+
+// Cloudflare weakens ETags when it compresses a response, so compare without the W/ prefix.
+function matchesEtag(ifNoneMatch, etag) {
+  if (!ifNoneMatch) return false;
+  return ifNoneMatch.split(',').some((candidate) => {
+    const tag = candidate.trim().replace(/^W\//, '');
+    return tag === '*' || tag === etag;
+  });
+}
+
+function serveStaticFile(req, res, pathname) {
   const target = pathname === '/'
     ? '/index.html'
     : (pathname === '/admin' ? '/admin.html' : pathname);
@@ -1033,15 +1050,22 @@ function serveStaticFile(res, pathname) {
       return;
     }
 
+    const etag = buildEtag(data);
     const headers = {
       'Content-Type': inferMimeType(filePath),
-      'Content-Length': data.length,
       'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': inferCacheControl(filePath)
+      'Cache-Control': inferCacheControl(filePath),
+      ETag: etag
     };
     if (target === '/admin.html') {
       headers['X-Robots-Tag'] = 'noindex, nofollow';
     }
+    if (matchesEtag(req.headers['if-none-match'], etag)) {
+      res.writeHead(304, headers);
+      res.end();
+      return;
+    }
+    headers['Content-Length'] = data.length;
     res.writeHead(200, headers);
     res.end(data);
   });
@@ -1565,7 +1589,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === 'GET') {
-    serveStaticFile(res, url.pathname);
+    serveStaticFile(req, res, url.pathname);
     return;
   }
 
