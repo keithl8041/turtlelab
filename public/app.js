@@ -767,6 +767,9 @@ function applyCommunityGalleryItem(item) {
 }
 
 function loadExample(example, { source = 'picker' } = {}) {
+  if (source !== 'history') {
+    recordDrawingNav({ exampleId: example.id, from: source });
+  }
   closePromptModal();
   switchToTab('explain');
   applyLoadedDrawing({
@@ -781,6 +784,66 @@ function loadExample(example, { source = 'picker' } = {}) {
   runEditedCode({ updateExplanation: false });
   emitClientTelemetry('example_loaded', { exampleId: example.id, mode: document.body.dataset.mode, source });
 }
+
+// Virtual history. The studio is one page, so without this the browser's Back button leaves the site
+// instead of going back to the ready-made picker. Each drawing a visitor opens gets a history entry
+// (the URL doesn't change), and Back returns to wherever it was opened from: the picker, the intro page
+// or the community gallery.
+let navState = { view: 'intro' };
+
+function recordNav(next, { replace = false } = {}) {
+  navState = next;
+  window.history[replace ? 'replaceState' : 'pushState']({ turtlescript: next }, '');
+}
+
+function recordDrawingNav(drawing) {
+  // Opening a second drawing straight after another replaces its entry, so Back always goes to the list.
+  recordNav({ view: 'drawing', ...drawing }, { replace: navState.view === 'drawing' });
+}
+
+function showNavState(next, previous) {
+  closeHelpModal();
+  if (next.view === 'intro') {
+    closePromptModal();
+    enterIntroPage();
+    return;
+  }
+
+  enterStudio();
+  if (next.view === 'drawing') {
+    // Forward onto a ready-made drawing plays it again; anything else just shows the studio as it is.
+    const example = EXAMPLES.find((candidate) => candidate.id === next.exampleId);
+    if (example) {
+      loadExample(example, { source: 'history' });
+    } else {
+      closePromptModal();
+    }
+    return;
+  }
+
+  if (previous.view === 'drawing' && previous.from === 'community') {
+    closePromptModal();
+    switchToTab('community');
+    communityGalleryList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  if (next.picker || previous.view === 'drawing') {
+    openPromptModal();
+  } else {
+    closePromptModal();
+  }
+}
+
+window.addEventListener('popstate', (event) => {
+  const next = event.state?.turtlescript;
+  if (!next) {
+    // Entries without our state come from share links, which the hashchange handler opens.
+    return;
+  }
+  const previous = navState;
+  navState = next;
+  showNavState(next, previous);
+});
 
 // Share links carry the drawing in the part of the URL after the #, which browsers never send to the
 // server, so shared drawings aren't stored anywhere. The code is deflated when the browser can, to keep
@@ -843,7 +906,8 @@ async function openSharedDrawingFromUrl() {
   }
 
   // Take the drawing out of the address bar, so a refresh keeps any changes made to it.
-  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+  navState = { view: 'studio' };
+  window.history.replaceState({ turtlescript: navState }, '', `${window.location.pathname}${window.location.search}`);
   closePromptModal();
   enterStudio();
   switchToTab('explain');
@@ -1058,6 +1122,7 @@ function renderCommunityGallery(items = []) {
 
     const playButton = card.querySelector('.community-play-button');
     playButton.addEventListener('click', () => {
+      recordDrawingNav({ from: 'community' });
       applyCommunityGalleryItem(item);
       runEditedCode({ updateExplanation: false });
       codeEditor.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1428,6 +1493,9 @@ async function refreshTokenStatus({ bypassIntroOnToken = false } = {}) {
   if (bypassIntroOnToken && payload.hasToken) {
     closeTokenModal();
     enterStudio();
+    if (navState.view === 'intro') {
+      recordNav({ view: 'studio' }, { replace: true });
+    }
   }
 }
 
@@ -2102,6 +2170,7 @@ logoutButton.addEventListener('click', async () => {
   try {
     await removeSessionToken();
     enterIntroPage();
+    recordNav({ view: 'intro' });
     tokenStatus.textContent = 'Logged out. Your session API key was removed from the server.';
   } catch (error) {
     setSessionNotice(error.message);
@@ -2110,10 +2179,12 @@ logoutButton.addEventListener('click', async () => {
 if (introStartButton) {
   introStartButton.addEventListener('click', () => {
     enterStudio({ openPrompt: true });
+    recordNav({ view: 'studio', picker: true });
   });
 }
 skipSplashButton.addEventListener('click', () => {
   enterStudio({ openPrompt: true });
+  recordNav({ view: 'studio', picker: true });
 });
 openPromptButton.addEventListener('click', openPromptModal);
 closePromptButton.addEventListener('click', closePromptModal);
@@ -2193,6 +2264,7 @@ if (helpModal) {
   });
 }
 
+window.history.replaceState({ turtlescript: navState }, '');
 syncProviderDefaults();
 setTokenModalStep(1);
 applyAiMode(false); // Start in ready-made mode until the token status has loaded
