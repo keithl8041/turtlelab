@@ -40,6 +40,7 @@ const introPage = document.querySelector('#intro-page');
 const introShowcaseGrid = document.querySelector('#intro-showcase-grid');
 const introStartButton = document.querySelector('#intro-start-button');
 const studio = document.querySelector('#studio');
+const canvasPanel = document.querySelector('.canvas-panel');
 const promptModal = document.querySelector('#prompt-modal');
 const tokenModal = document.querySelector('#token-modal');
 const openTokenModalButton = document.querySelector('#open-token-modal-button');
@@ -782,7 +783,21 @@ function loadExample(example, { source = 'picker' } = {}) {
     suggestions: example.suggestions
   });
   runEditedCode({ updateExplanation: false });
+  scrollCanvasIntoView();
   emitClientTelemetry('example_loaded', { exampleId: example.id, mode: document.body.dataset.mode, source });
+}
+
+const COARSE_POINTER = window.matchMedia('(pointer: coarse)');
+
+// On a phone the canvas and the code are stacked, so bring the canvas back into view to watch the drawing.
+function scrollCanvasIntoView() {
+  // Wait a frame: closing the picker hands focus back to the button that opened it, which can scroll the page.
+  window.requestAnimationFrame(() => {
+    const top = canvasPanel.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight / 3) {
+      window.scrollBy({ top, behavior: 'smooth' });
+    }
+  });
 }
 
 // Virtual history. The studio is one page, so without this the browser's Back button leaves the site
@@ -1580,7 +1595,9 @@ function toCanvasY(y) {
   return canvas.height / 2 - y;
 }
 
-function highlightLine(lineNumber) {
+// While the turtle draws, the overlay already marks the running line, so `select: false` only scrolls the
+// editor. Focusing it on every step would drag a phone's page down to the code and open its keyboard.
+function highlightLine(lineNumber, { select = true } = {}) {
   const lines = codeEditor.value.split('\n');
   const normalizedLine = normalizeLineNumber(lineNumber, lines.length);
   if (!normalizedLine) {
@@ -1608,12 +1625,16 @@ function highlightLine(lineNumber) {
     codeEditor.scrollTo({ top: targetTop, behavior: 'smooth' });
   }
 
+  if (!select) {
+    return;
+  }
+
   let start = 0;
   for (let i = 0; i < normalizedLine - 1 && i < lines.length; i += 1) {
     start += lines[i].length + 1;
   }
   const end = start + (lines[normalizedLine - 1] || '').length;
-  codeEditor.focus();
+  codeEditor.focus({ preventScroll: true });
   codeEditor.setSelectionRange(start, end);
 }
 
@@ -1939,7 +1960,7 @@ function renderProgram(program, executionPlan = [], animate = true) {
       state.activeExecutionLine = command.line;
       syncHighlight();
     }
-    highlightLine(command.line);
+    highlightLine(command.line, { select: !COARSE_POINTER.matches });
     index += 1;
 
     const fromCx = toCanvasX(prevX);
